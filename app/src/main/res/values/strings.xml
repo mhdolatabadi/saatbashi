@@ -27,6 +27,7 @@
     <string name="label_sunset">غروب آفتاب</string>
     <string name="label_maghrib">اذان مغرب</string>
     <string name="label_isha">اذان عشا</string>
+    <string name="label_shari_midnight">نیمه‌شب شرعی</string>
 
     <string name="notification_channel_name">تاریخ و اوقات شرعی</string>
     <string name="notification_channel_description">نمایش دائمی تاریخ روز و اوقات شرعی در نوار اعلان‌ها</string>

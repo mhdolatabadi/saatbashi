@@ -66,7 +66,8 @@ class DailyNotificationHelperTest {
             R.id.daily_prayer_asr to "۱۵:۳۰",
             R.id.daily_prayer_sunset to "۱۸:۰۰",
             R.id.daily_prayer_maghrib to "۱۸:۲۰",
-            R.id.daily_prayer_isha to "۱۹:۳۰"
+            R.id.daily_prayer_isha to "۱۹:۳۰",
+            R.id.daily_prayer_midnight to "۲۳:۱۵"
         )
         expectedTimes.forEach { (id, time) ->
             assertEquals(time, expanded.findViewById<TextView>(id).text.toString())
