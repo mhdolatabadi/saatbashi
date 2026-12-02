@@ -1,5 +1,5 @@
 import { fromDate } from '../lib/persianDate';
-import { toHijri } from '../lib/hijriDate';
+import { calendarLunarDate } from './officialLunarDates';
 import { occasionRules } from './occasionsData';
 
 export type OccasionCalendar = 'solar' | 'lunar' | 'gregorian';
@@ -36,7 +36,7 @@ function addDays(date: Date, days: number): Date {
 
 function partsOf(date: Date, calendar: OccasionCalendar): { month: number; day: number } {
   if (calendar === 'solar') return fromDate(date);
-  if (calendar === 'lunar') return toHijri(date);
+  if (calendar === 'lunar') return calendarLunarDate(date);
   return { month: date.getMonth() + 1, day: date.getDate() };
 }
 

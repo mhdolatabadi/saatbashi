@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import ir.mhdolatabadi.atid.data.Occasion
 import ir.mhdolatabadi.atid.data.Occasions
 import ir.mhdolatabadi.atid.util.DateLabels
+import ir.mhdolatabadi.atid.data.calendarLunarDate
 import ir.mhdolatabadi.atid.util.HijriDates
 import ir.mhdolatabadi.atid.util.PersianDateUtils
 import java.util.Calendar
@@ -124,7 +125,7 @@ class DashboardViewModel(private val now: () -> Date = { Date() }) : ViewModel()
                 DayCellState(
                     date = date,
                     solarDay = day,
-                    hijriDay = HijriDates.of(date).day,
+                    hijriDay = calendarLunarDate(date).day,
                     gregorianDay = calendar.get(Calendar.DAY_OF_MONTH),
                     isToday = sameDay(date, todayDate),
                     isHoliday = friday || occasions.any { it.holiday },
@@ -137,8 +138,8 @@ class DashboardViewModel(private val now: () -> Date = { Date() }) : ViewModel()
 
         val first = PersianDateUtils.toGregorianDate(displayedYear, displayedMonth, 1)
         val last = PersianDateUtils.toGregorianDate(displayedYear, displayedMonth, count)
-        val h1 = HijriDates.of(first)
-        val h2 = HijriDates.of(last)
+        val h1 = calendarLunarDate(first)
+        val h2 = calendarLunarDate(last)
         val hijriRange = if (h1.month == h2.month) {
             "${HijriDates.monthName(h1.month)} ${PersianDateUtils.toPersianDigits(h1.year)}"
         } else {
@@ -165,7 +166,7 @@ class DashboardViewModel(private val now: () -> Date = { Date() }) : ViewModel()
             selectedDate = selectedDate,
             selected = DayDetails(
                 solarLabel = DateLabels.solar(selectedDate),
-                hijriLabel = DateLabels.hijri(selectedDate),
+                hijriLabel = DateLabels.hijri(selectedDate, calendarLunarDate(selectedDate)),
                 gregorianLabel = DateLabels.gregorian(selectedDate),
                 occasions = Occasions.on(selectedDate)
             ),

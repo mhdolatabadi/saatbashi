@@ -1,3 +1,4 @@
+import { calendarLunarDate } from '../data/officialLunarDates';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -12,7 +13,7 @@ import {
   weekdayIndexSaturdayFirst,
   weekdayName,
 } from '../lib/persianDate';
-import { hijriMonthName, toHijri } from '../lib/hijriDate';
+import { hijriMonthName } from '../lib/hijriDate';
 import { isHoliday, occasionsOn } from '../data/occasions';
 import { timesFor, usePlace } from '../lib/place';
 import { ChevronIcon } from '../components/icons';
@@ -97,13 +98,13 @@ function CalendarPageView() {
     for (let day = 1; day <= count; day++) {
       const date = toGregorianDate(displayedYear, displayedMonth, day);
       const dayOccasions = occasionsOn(date);
-      cells.push({ day, hijriDay: toHijri(date).day, holiday: isHoliday(date) });
+      cells.push({ day, hijriDay: calendarLunarDate(date).day, holiday: isHoliday(date) });
       for (const o of dayOccasions) occasions.push({ day, title: o.title, holiday: o.holiday });
     }
     const first = toGregorianDate(displayedYear, displayedMonth, 1);
     const last = toGregorianDate(displayedYear, displayedMonth, count);
-    const h1 = toHijri(first);
-    const h2 = toHijri(last);
+    const h1 = calendarLunarDate(first);
+    const h2 = calendarLunarDate(last);
     return {
       cells,
       occasions,
