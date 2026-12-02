@@ -48,7 +48,7 @@ for (const [label, path] of [
 ]) {
   test(`returns home from ${path} at 360px`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('banner').getByRole('link', { name: label, exact: true }).click();
+    await page.getByRole('navigation', { name: 'بخش‌ها' }).getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(path);
     const home = page.getByRole('banner').getByRole('link', {
       name: path.startsWith('/app/') ? 'صفحهٔ اصلی' : 'ساعت‌باشی',
