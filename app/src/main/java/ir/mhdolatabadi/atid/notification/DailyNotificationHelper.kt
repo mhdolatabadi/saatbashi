@@ -8,13 +8,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ir.mhdolatabadi.atid.MainActivity
 import ir.mhdolatabadi.atid.R
+import ir.mhdolatabadi.atid.util.DateLabels
 import ir.mhdolatabadi.atid.util.PersianDateUtils
 import ir.mhdolatabadi.atid.util.PrayerTimes
+import java.util.Date
 
 /**
  * Posts (and keeps up to date) an ongoing status-bar notification showing today's Jalali date
@@ -35,26 +38,23 @@ object DailyNotificationHelper {
 
         ensureChannel(context)
 
-        val today = PersianDateUtils.today()
-        val dateLine = "${PersianDateUtils.weekdayName(today.dayOfWeek)} " +
-            "${PersianDateUtils.toPersianDigits(today.day)} ${PersianDateUtils.monthName(today.month)} " +
-            PersianDateUtils.toPersianDigits(today.year)
-
+        val dateLine = DateLabels.solar(Date())
         val summaryLine = context.getString(
             R.string.notification_summary_line,
-            times.dhuhr,
-            times.maghrib
+            PersianDateUtils.toPersianDigits(times.dhuhr),
+            PersianDateUtils.toPersianDigits(times.maghrib)
         )
 
-        val linesStyle = NotificationCompat.InboxStyle()
-            .setBigContentTitle(dateLine)
-            .addLine("${context.getString(R.string.label_fajr)}  ${times.fajr}")
-            .addLine("${context.getString(R.string.label_sunrise)}  ${times.sunrise}")
-            .addLine("${context.getString(R.string.label_dhuhr)}  ${times.dhuhr}")
-            .addLine("${context.getString(R.string.label_asr)}  ${times.asr}")
-            .addLine("${context.getString(R.string.label_sunset)}  ${times.sunset}")
-            .addLine("${context.getString(R.string.label_maghrib)}  ${times.maghrib}")
-            .addLine("${context.getString(R.string.label_isha)}  ${times.isha}")
+        val expanded = RemoteViews(context.packageName, R.layout.notification_daily_prayers).apply {
+            setTextViewText(R.id.daily_prayer_date, dateLine)
+            setTextViewText(R.id.daily_prayer_fajr, PersianDateUtils.toPersianDigits(times.fajr))
+            setTextViewText(R.id.daily_prayer_sunrise, PersianDateUtils.toPersianDigits(times.sunrise))
+            setTextViewText(R.id.daily_prayer_dhuhr, PersianDateUtils.toPersianDigits(times.dhuhr))
+            setTextViewText(R.id.daily_prayer_asr, PersianDateUtils.toPersianDigits(times.asr))
+            setTextViewText(R.id.daily_prayer_sunset, PersianDateUtils.toPersianDigits(times.sunset))
+            setTextViewText(R.id.daily_prayer_maghrib, PersianDateUtils.toPersianDigits(times.maghrib))
+            setTextViewText(R.id.daily_prayer_isha, PersianDateUtils.toPersianDigits(times.isha))
+        }
 
         val contentIntent = PendingIntent.getActivity(
             context,
@@ -65,10 +65,12 @@ object DailyNotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .saatbashiBranding(context)
+            .setColor(ContextCompat.getColor(context, R.color.brand_primary))
             .setContentTitle(dateLine)
             .setContentText(summaryLine)
-            .setStyle(linesStyle)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomBigContentView(expanded)
+            .setShowWhen(false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
