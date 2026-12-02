@@ -7,6 +7,22 @@
   width: 100%;
 }
 
+.app-shell__header {
+  padding: 8px 16px 0;
+}
+
+.app-shell__home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: 12px;
+  text-decoration: none;
+}
+
 .app-shell__content {
   flex: 1;
   /* Clears the floating tab bar so it never covers the last item. */
