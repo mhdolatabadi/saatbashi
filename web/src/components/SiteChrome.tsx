@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ANDROID_RELEASE } from '../seo';
 import './SiteChrome.css';
-
-const navLinks = [
-  { to: '/app/calendar', label: 'تقویم' },
-  { to: '/app/prayer-times', label: 'اوقات شرعی' },
-  { to: '/date-converter', label: 'تبدیل تاریخ' },
-];
 
 /** On the sky hero ([onSky]) the header drops its glass pane and takes the sky's colours. */
 export function SiteHeader({ onSky = false }: { onSky?: boolean }) {
@@ -18,16 +12,11 @@ export function SiteHeader({ onSky = false }: { onSky?: boolean }) {
           <img src="/favicon.svg" width="32" height="32" alt="" />
           ساعت‌باشی
         </Link>
-        <nav className="ti-nav" aria-label="بخش‌ها">
-          {navLinks.map(({ to, label }) => (
-            <NavLink key={to} to={to} end>
-              {label}
-            </NavLink>
-          ))}
+        <div className="ti-nav">
           <a href={ANDROID_RELEASE} target="_blank" rel="noreferrer">
             نسخه اندروید
           </a>
-        </nav>
+        </div>
       </div>
     </header>
   );
