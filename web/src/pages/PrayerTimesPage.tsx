@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { APPROXIMATE_NOTE, formatDuration } from '../lib/prayerTimes';
+import { formatDuration, iranClock } from '../lib/prayerTimes';
 import { toPersianDigits } from '../lib/persianDate';
+import { calendarLunarDate, officialLunarDate } from '../data/officialLunarDates';
 import { hijriLabel, solarLabel } from '../lib/dateLabels';
 import { dayTiles, dayTrack } from '../lib/dayTrack';
 import { minutesAt, placeLabel, timesFor, usePlace } from '../lib/place';
-import { CityPicker } from '../components/PrayerTimes';
+import { CityPicker, PrayerTimesSource } from '../components/PrayerTimes';
 import { LocationIcon } from '../components/icons';
 import { SkyPage } from '../components/SkyPage';
 import { DayTrack } from '../components/DayTrack';
@@ -25,6 +26,10 @@ function PrayerTimesPageView() {
     return () => clearInterval(interval);
   }, []);
 
+  const iranDate = iranClock(now);
+  const displayDate = place.kind === 'city'
+    ? new Date(iranDate.year, iranDate.month - 1, iranDate.day, 12)
+    : now;
   const times = timesFor(place, now);
   const nowMinutes = minutesAt(place, now);
   const track = dayTrack(times, nowMinutes);
@@ -34,17 +39,21 @@ function PrayerTimesPageView() {
     <>
       <div className="sky-hero__bar">
         <CityPicker cities={cities} value={place.kind === 'city' ? place.city.slug : ''} onChange={selectCity} />
-        <span className="sky-pill">{hijriLabel(now)}</span>
+        <span className="sky-pill">{hijriLabel(displayDate, calendarLunarDate(displayDate))}</span>
       </div>
       <div className="next-prayer">
-        <p className="next-prayer__date">{solarLabel(now)}</p>
-        <p className="next-prayer__line">
-          <span className="next-prayer__name">{next.shortLabel}</span>
-          <span className="next-prayer__time" dir="ltr">{toPersianDigits(next.time)}</span>
-        </p>
-        <p className="next-prayer__left" aria-live="polite">
-          {next.label}{next.tomorrow && ' فردا'}، {formatDuration(next.minutesLeft)} دیگر
-        </p>
+        <p className="next-prayer__date">{solarLabel(displayDate)}</p>
+        {(!next.tomorrow || !times.midnight || times.tomorrowFajr) ? (
+          <>
+            <p className="next-prayer__line">
+              <span className="next-prayer__name">{next.shortLabel}</span>
+              <span className="next-prayer__time" dir="ltr">{toPersianDigits(next.time)}</span>
+            </p>
+            <p className="next-prayer__left" aria-live="polite">
+              {next.label}{next.tomorrow && ' فردا'}، {formatDuration(next.minutesLeft)} دیگر
+            </p>
+          </>
+        ) : <p className="next-prayer__left">جدول رسمی فردا در دسترس نیست.</p>}
       </div>
       <DayTrack track={track} />
     </>
@@ -74,7 +83,7 @@ function PrayerTimesPageView() {
         </button>
       </div>
       <p className="prayer-times-page__note">
-        {APPROXIMATE_NOTE} {LUNAR_NOTE} اوقات شهرهای دیگر را در <Link to="/prayer-times">اوقات شرعی شهرهای ایران</Link> ببینید.
+        <PrayerTimesSource official={!!times.midnight} /> {!officialLunarDate(displayDate) && LUNAR_NOTE} اوقات شهرهای دیگر را در <Link to="/prayer-times">اوقات شرعی شهرهای ایران</Link> ببینید.
       </p>
     </SkyPage>
   );

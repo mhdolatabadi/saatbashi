@@ -5,7 +5,8 @@ import {
   BUILD_YEAR, cityTimesOn, monthDays, monthPath, monthSlugs, monthTitle, parseMonth, prayerMonthPath, prayerYears, shiftMonth,
 } from '../lib/calendarPages';
 import { fromDate, toPersianDigits, weekdayName } from '../lib/persianDate';
-import { APPROXIMATE_NOTE } from '../lib/prayerTimes';
+import { PrayerTimesSource } from '../components/PrayerTimes';
+import { officialPrayerTimes } from '../data/officialPrayerTimes';
 import { NotFoundPage } from './NotFoundPage';
 import './LandingPage.css';
 import './CalendarArchivePages.css';
@@ -31,6 +32,8 @@ export function PrayerMonthPage() {
   const month = parseMonth(params.month);
   if (!city || !year || !month) return <NotFoundPage />;
   const title = monthTitle(year, month);
+  const days = monthDays(year, month);
+  const official = days.every((date) => officialPrayerTimes(city.slug, date) !== undefined);
   const prev = shiftMonth(year, month, -1, prayerYears);
   const next = shiftMonth(year, month, 1, prayerYears);
   return (
@@ -48,7 +51,7 @@ export function PrayerMonthPage() {
                 </tr>
               </thead>
               <tbody>
-                {monthDays(year, month).map((date) => {
+                {days.map((date) => {
                   const times = cityTimesOn(city, date);
                   return (
                     <tr key={date.getDate()} className={date.getDay() === 5 ? 'is-friday' : undefined}>
@@ -63,7 +66,7 @@ export function PrayerMonthPage() {
               </tbody>
             </table>
           </div>
-          <p className="ti-note">{APPROXIMATE_NOTE} ساعت‌ها به وقت رسمی ایران‌اند.</p>
+          <p className="ti-note"><PrayerTimesSource official={official} /> ساعت‌ها به وقت رسمی ایران‌اند.</p>
           <nav className="ti-archive__nav" aria-label="ماه‌های دیگر">
             {prev ? <Link to={prayerMonthPath(city.slug, prev.year, prev.month)} rel="prev">→ {monthTitle(prev.year, prev.month)}</Link> : <span />}
             <Link to={`/prayer-times/${city.slug}`}>اوقات شرعی امروز {city.name}</Link>

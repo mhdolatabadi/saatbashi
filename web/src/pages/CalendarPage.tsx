@@ -1,4 +1,4 @@
-import { calendarLunarDate } from '../data/officialLunarDates';
+import { calendarLunarDate, officialLunarDate } from '../data/officialLunarDates';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -16,6 +16,7 @@ import {
 import { hijriMonthName } from '../lib/hijriDate';
 import { isHoliday, occasionsOn } from '../data/occasions';
 import { timesFor, usePlace } from '../lib/place';
+import { PrayerTimesSource } from '../components/PrayerTimes';
 import { ChevronIcon } from '../components/icons';
 import { SkyPage } from '../components/SkyPage';
 import './CalendarPage.css';
@@ -60,6 +61,7 @@ function TodayTimes() {
           </li>
         ))}
       </ul>
+      <p className="calendar-page__note"><PrayerTimesSource official={!!times.midnight} /></p>
     </section>
   );
 }
@@ -108,6 +110,7 @@ function CalendarPageView() {
     return {
       cells,
       occasions,
+      hasOfficialDates: !!officialLunarDate(first) && !!officialLunarDate(last),
       hijriSpan: span([hijriMonthName(h1.month), h1.year], [hijriMonthName(h2.month), h2.year]),
       gregorianSpan: span(
         [gregorianMonthNames[first.getMonth()], first.getFullYear()],
@@ -198,7 +201,7 @@ function CalendarPageView() {
         </section>
       )}
 
-      <p className="calendar-page__note">{LUNAR_NOTE}</p>
+      {!month.hasOfficialDates && <p className="calendar-page__note">{LUNAR_NOTE}</p>}
     </SkyPage>
   );
 }

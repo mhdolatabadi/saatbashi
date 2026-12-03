@@ -14,10 +14,12 @@ describe('monthly prayer-time tables', () => {
     expect(metaFor(prayerMonthPath('atlantis', BUILD_YEAR, 7)).noindex).toBe(true);
   });
 
-  it('computes each row with the shared calculator on Iran time', () => {
-    const [first] = monthDays(1405, 7); // 1 Mehr 1405 = 23 September 2026
-    const expected = calculate(2026, 9, 23, DEFAULT_CITY.latitude, DEFAULT_CITY.longitude, 3.5);
-    expect(cityTimesOn(DEFAULT_CITY, first)).toEqual({ ...expected, midnight: midnight(expected) });
+  it('reads the published row for a covered day and calculates outside the published edition', () => {
+    const official = cityTimesOn(DEFAULT_CITY, monthDays(1405, 9)[11]);
+    expect(official).toEqual({ fajr: '05:28', sunrise: '06:57', dhuhr: '11:54', sunset: '16:51', maghrib: '17:11', midnight: '23:10' });
+    const [date] = monthDays(1406, 1);
+    const expected = calculate(date.getFullYear(), date.getMonth() + 1, date.getDate(), DEFAULT_CITY.latitude, DEFAULT_CITY.longitude, 3.5);
+    expect(cityTimesOn(DEFAULT_CITY, date)).toEqual({ ...expected, midnight: midnight(expected) });
   });
 
   it('nests tables under the city in breadcrumbs', () => {

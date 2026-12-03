@@ -14,6 +14,13 @@ export interface PrayerTimes {
   isha: string;
 }
 
+/** The official table publishes six times and does not include Asr or Isha. */
+export type PrayerSchedule = Omit<PrayerTimes, 'asr' | 'isha'> & Partial<Pick<PrayerTimes, 'asr' | 'isha'>> & {
+  midnight?: string;
+  tomorrowFajr?: string;
+  previousEvening?: { maghrib: string; midnight: string };
+};
+
 const FAJR_ANGLE = 17.7;
 const MAGHRIB_ANGLE = 4.5;
 const ISHA_ANGLE = 14.0;
@@ -54,7 +61,8 @@ function fromMinutes(total: number): string {
 }
 
 /** Shar'i midnight (Jafari): halfway between sunset and the next dawn. */
-export function midnight(times: PrayerTimes): string {
+export function midnight(times: PrayerSchedule): string {
+  if (times.midnight) return times.midnight;
   const sunset = toMinutes(times.sunset);
   const nextFajr = toMinutes(times.fajr) + 1440;
   return fromMinutes(sunset + (nextFajr - sunset) / 2);

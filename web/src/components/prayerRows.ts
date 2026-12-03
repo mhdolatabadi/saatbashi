@@ -1,6 +1,6 @@
-import { formatDuration, midnight, type PrayerTimes } from '../lib/prayerTimes';
+import { formatDuration, midnight, type PrayerSchedule } from '../lib/prayerTimes';
 
-export type RowKey = keyof PrayerTimes | 'midnight';
+export type RowKey = 'fajr' | 'sunrise' | 'dhuhr' | 'sunset' | 'maghrib' | 'midnight';
 
 export const rows: { key: RowKey; label: string }[] = [
   { key: 'fajr', label: 'اذان صبح' },
@@ -21,10 +21,12 @@ export function nextRowAfter(values: Record<RowKey, string>, nowMinutes: number)
 }
 
 /** Time left to the next prayer after [nowMinutes] (minute of the day at the place). */
-export function prayerCountdown(times: PrayerTimes, nowMinutes: number): string {
+export function prayerCountdown(times: PrayerSchedule, nowMinutes: number): string {
   const values: Record<RowKey, string> = { ...times, midnight: midnight(times) };
   const nextRow = nextRowAfter(values, nowMinutes);
-  // After the last prayer, count down to tomorrow's dawn (today's time is within a minute or two).
-  if (!nextRow) return `${formatDuration(toMinutes(times.fajr) + 1440 - nowMinutes)} تا اذان صبح فردا`;
+  if (!nextRow) {
+    if (times.midnight && !times.tomorrowFajr) return 'جدول رسمی فردا در دسترس نیست.';
+    return `${formatDuration(toMinutes(times.tomorrowFajr ?? times.fajr) + 1440 - nowMinutes)} تا اذان صبح فردا`;
+  }
   return `${formatDuration(toMinutes(values[nextRow.key]) - nowMinutes)} تا ${nextRow.label}`;
 }

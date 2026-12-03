@@ -1,4 +1,4 @@
-import { calendarLunarDate } from '../data/officialLunarDates';
+import { calendarLunarDate, officialLunarDate } from '../data/officialLunarDates';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -14,8 +14,8 @@ import {
 } from '../lib/persianDate';
 import { hijriMonthName } from '../lib/hijriDate';
 import { minutesAt, placeLabel, timesFor, usePlace } from '../lib/place';
-import { CityPicker, PrayerTimesTable } from '../components/PrayerTimes';
-import { APPROXIMATE_NOTE, formatDuration } from '../lib/prayerTimes';
+import { CityPicker, PrayerTimesSource, PrayerTimesTable } from '../components/PrayerTimes';
+import { formatDuration } from '../lib/prayerTimes';
 import { isHoliday, occasionsOn, type Occasion } from '../data/occasions';
 import { ChevronIcon, LocationIcon } from '../components/icons';
 import { ClientOnly } from '../components/ClientOnly';
@@ -63,7 +63,8 @@ type PlaceState = ReturnType<typeof usePlace>;
 
 /** On the sky: the clock, today in all three calendars, and the day's prayers on a track. */
 function HomeHero({ now, place }: { now: Date; place: PlaceState['place'] }) {
-  const track = dayTrack(timesFor(place, now), minutesAt(place, now));
+  const times = timesFor(place, now);
+  const track = dayTrack(times, minutesAt(place, now));
   const { next } = track;
   return (
     <div className="home-hero">
@@ -90,12 +91,12 @@ function HomeHero({ now, place }: { now: Date; place: PlaceState['place'] }) {
           <dd dir="ltr">{gregorianLabel(now)}</dd>
         </div>
       </dl>
-      <p className="home-hero__next" aria-live="polite">
+      {(!next.tomorrow || !times.midnight || times.tomorrowFajr) && <p className="home-hero__next" aria-live="polite">
         <span className="sky-pill">
           {next.label}{next.tomorrow && ' فردا'} <span dir="ltr">{toPersianDigits(next.time)}</span>
         </span>
         <span>{formatDuration(next.minutesLeft)} دیگر، {placeLabel(place)}</span>
-      </p>
+      </p>}
       <DayTrack track={track} />
     </div>
   );
@@ -287,9 +288,9 @@ function CalendarSection({ now }: { now: Date }) {
             <OccasionList items={monthOccasions.slice(4)} />
           </details>
         )}
-        <p className="ti-note">
-          تاریخ‌های قمری محاسبه‌ای‌اند و ممکن است با تقویم رسمی کشور یک روز اختلاف داشته باشند.
-        </p>
+        {cells.some(({ date }) => !officialLunarDate(date)) && (
+          <p className="ti-note">تاریخ‌های قمری خارج از پوشش تقویم رسمی ممکن است یک روز اختلاف داشته باشند.</p>
+        )}
       </section>
     </>
   );
@@ -300,7 +301,6 @@ function CalendarSection({ now }: { now: Date }) {
 /** The place is shared with the hero, so both follow the city picked here. */
 function PrayerTimesCard({ now, placeState }: { now: Date; placeState: PlaceState }) {
   const { place, selectCity, useMyLocation, locationError, cities } = placeState;
-  // A handful of trig calls; cheap enough to redo on every tick and it rolls over at midnight.
   const times = timesFor(place, now);
 
   return (
@@ -315,7 +315,7 @@ function PrayerTimesCard({ now, placeState }: { now: Date; placeState: PlaceStat
       <p className="ti-prayer__label">{placeLabel(place)}</p>
       {locationError && <p className="ti-note ti-note--error">دسترسی به موقعیت مکانی داده نشد؛ اوقات به افق شهر انتخاب‌شده است.</p>}
       <PrayerTimesTable times={times} nowMinutes={minutesAt(place, now)} />
-      <p className="ti-note">{APPROXIMATE_NOTE}</p>
+      <p className="ti-note"><PrayerTimesSource official={!!times.midnight} /></p>
       <Link to="/app/prayer-times" className="ti-more">
         جزئیات بیشتر
       </Link>
@@ -331,7 +331,7 @@ const ABOUT = (
     <p>
       ساعت‌باشی تقویم کامل شمسی را همراه با تاریخ قمری و میلادی هر روز نشان می‌دهد؛ جمعه‌ها و تعطیلات رسمی
       به رنگ قرمزند و مناسبت‌های هر ماه زیر تقویم آمده است. اوقات شرعی امروز (اذان صبح، طلوع آفتاب، اذان
-      ظهر، غروب آفتاب، اذان مغرب و نیمه‌شب شرعی) به افق تهران یا موقعیت شما محاسبه می‌شود و با مبدل تاریخ
+      ظهر، غروب آفتاب، اذان مغرب و نیمه‌شب شرعی) برای مراکز استان‌ها از جدول رسمی و برای موقعیت مکانی از محاسبه به دست می‌آید. با مبدل تاریخ
       می‌توانید تاریخ شمسی و میلادی را به هم تبدیل کنید.
     </p>
     <ul className="ti-about__links">

@@ -16,8 +16,9 @@ private fun utcDay(year: Int, month: Int, day: Int): Long =
 
 private data class LunarMonth(val year: Int, val month: Int, val start: Long)
 
-// Mirrors web/src/data/officialLunarDates.ts. Source: Iran's published 1405 calendar.
-// https://www.avazehgostar.com/file/pdf/calendar_1405
+// Mirrors web/src/data/officialLunarDates.ts. Source: Iran's published 1405 and 1406 calendars.
+// 1405: https://www.avazehgostar.com/file/pdf/calendar_1405
+// 1406: https://calendar.ut.ac.ir/ (تقویم سال ۱۴۰۶)
 private val lunarMonths = listOf(
     LunarMonth(1447, 10, utcDay(2026, 3, 21)),
     LunarMonth(1447, 11, utcDay(2026, 4, 19)),
@@ -32,15 +33,27 @@ private val lunarMonths = listOf(
     LunarMonth(1448, 8, utcDay(2027, 1, 10)),
     LunarMonth(1448, 9, utcDay(2027, 2, 8)),
     LunarMonth(1448, 10, utcDay(2027, 3, 10)),
+    LunarMonth(1448, 11, utcDay(2027, 4, 8)),
+    LunarMonth(1448, 12, utcDay(2027, 5, 8)),
+    LunarMonth(1449, 1, utcDay(2027, 6, 6)),
+    LunarMonth(1449, 2, utcDay(2027, 7, 6)),
+    LunarMonth(1449, 3, utcDay(2027, 8, 4)),
+    LunarMonth(1449, 4, utcDay(2027, 9, 2)),
+    LunarMonth(1449, 5, utcDay(2027, 10, 2)),
+    LunarMonth(1449, 6, utcDay(2027, 10, 31)),
+    LunarMonth(1449, 7, utcDay(2027, 11, 30)),
+    LunarMonth(1449, 8, utcDay(2027, 12, 30)),
+    LunarMonth(1449, 9, utcDay(2028, 1, 28)),
+    LunarMonth(1449, 10, utcDay(2028, 2, 27)),
 )
 
 private val nowruzEve = utcDay(2026, 3, 20)
-private val endOf1405 = utcDay(2027, 3, 21)
+private val endOfOfficialDates = utcDay(2028, 3, 20)
 
 private fun officialLunarDate(date: Date): HijriDate? {
     val local = Calendar.getInstance().apply { time = date }
     val civilDay = utcDay(local.get(Calendar.YEAR), local.get(Calendar.MONTH) + 1, local.get(Calendar.DAY_OF_MONTH))
-    if (civilDay >= endOf1405) return null
+    if (civilDay >= endOfOfficialDates) return null
     // The official calendar also states the lunar date of Nowruz eve.
     if (civilDay == nowruzEve) return HijriDate(1447, 9, 30)
     val month = lunarMonths.lastOrNull { it.start <= civilDay } ?: return null

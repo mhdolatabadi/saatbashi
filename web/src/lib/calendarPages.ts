@@ -1,3 +1,4 @@
+import { officialPrayerTimes } from '../data/officialPrayerTimes';
 import { calendarLunarDate } from '../data/officialLunarDates';
 // Static yearly and monthly calendar pages (/calendar/1405, /calendar/1405/mehr). Their content
 // depends only on the year and month, never on "today", so it is safe to pre-render in full.
@@ -101,6 +102,7 @@ export function solarDayLabel(date: Date): string {
 
 /** A city's prayer times on one day, on Iran time, including shar'i midnight. */
 export function cityTimesOn(city: City, date: Date) {
-  const times = calculate(date.getFullYear(), date.getMonth() + 1, date.getDate(), city.latitude, city.longitude, IRAN_UTC_OFFSET);
+  const official = officialPrayerTimes(city.slug, date);
+  const times = official ?? calculate(date.getFullYear(), date.getMonth() + 1, date.getDate(), city.latitude, city.longitude, IRAN_UTC_OFFSET);
   return { ...times, midnight: midnight(times) };
 }
