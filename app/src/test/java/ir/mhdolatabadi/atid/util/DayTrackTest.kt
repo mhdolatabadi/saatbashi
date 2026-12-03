@@ -32,23 +32,33 @@ class DayTrackTest {
         assertTrue(next.tomorrow)
     }
 
-    @Test fun runsFromDawnToIshaThroughTheFiveAdhansDuringTheDay() {
+    @Test fun showsMidnightAfterTheFiveAdhansDuringTheDay() {
         val track = DayTracks.dayTrack(times, 15 * 60)
         assertFalse(track.night)
-        assertEquals(listOf("fajr", "dhuhr", "asr", "maghrib", "isha"), track.marks.map { it.key })
+        assertEquals(listOf("fajr", "dhuhr", "asr", "maghrib", "isha", "midnight"), track.marks.map { it.key })
         assertEquals(
-            listOf(MarkState.PAST, MarkState.PAST, MarkState.NEXT, MarkState.FUTURE, MarkState.FUTURE),
+            listOf(MarkState.PAST, MarkState.PAST, MarkState.NEXT, MarkState.FUTURE, MarkState.FUTURE, MarkState.FUTURE),
             track.marks.map { it.state }
         )
-        assertEquals((15 * 60 - 270) / 900.0, track.progress, 1e-9)
+        assertEquals("23:15", track.marks.last().time)
+        assertEquals((15 * 60 - 270) / 1125.0, track.progress, 1e-9)
     }
 
     @Test fun placesMarksAtTheirTrueTimeAndLiftsACrowdedLabel() {
         val track = DayTracks.dayTrack(times, 15 * 60)
-        val expected = listOf(0.0, 0.5, 660 / 900.0, 830 / 900.0, 1.0)
+        val expected = listOf(0.0, 450 / 1125.0, 660 / 1125.0, 830 / 1125.0, 900 / 1125.0, 1.0)
         track.marks.zip(expected).forEach { (mark, position) -> assertEquals(position, mark.position, 1e-9) }
-        // Maghrib (18:20) and Isha (19:30) are 70 minutes apart, so Isha's label goes above.
-        assertEquals(listOf(0, 0, 0, 0, 1), track.marks.map { it.lane })
+        // Maghrib is too close to Asr to share its lane.
+        assertEquals(listOf(0, 0, 0, 1, 0, 0), track.marks.map { it.lane })
+    }
+
+    @Test fun placesMidnightAfterIshaWhenItFallsAfter0000() {
+        val late = times.copy(fajr = "05:00", sunset = "20:00", maghrib = "20:20", isha = "21:00")
+        val track = DayTracks.dayTrack(late, 15 * 60)
+        assertTrue(track.marks[4].position < 1)
+        assertEquals("midnight", track.marks[5].key)
+        assertEquals("00:30", track.marks[5].time)
+        assertEquals(1.0, track.marks[5].position, 1e-9)
     }
 
     @Test fun runsFromIshaThroughMidnightToTheNextDawnAtNight() {

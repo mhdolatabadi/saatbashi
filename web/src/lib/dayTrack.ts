@@ -57,7 +57,7 @@ export function nextRow(times: PrayerTimes, nowMinutes: number): DayTrack['next'
 }
 
 /**
- * The day track shown under the next prayer: from dawn to Isha with the five adhans during the day,
+ * The day track shown under the next prayer: from dawn through the five adhans to Shar'i midnight during the day,
  * and from Isha through Shar'i midnight to the next dawn at night.
  */
 export function dayTrack(times: PrayerTimes, nowMinutes: number): DayTrack {
@@ -68,13 +68,18 @@ export function dayTrack(times: PrayerTimes, nowMinutes: number): DayTrack {
 
   // Night minutes are measured from Isha on a clock that runs past 24:00.
   const nightClock = (m: number) => (m < isha ? m + 1440 : m);
+  const midnightTime = midnight(times);
+  const midnightPoint = { key: 'midnight' as const, at: nightClock(toMinutes(midnightTime)), time: midnightTime };
   const points: { key: TrackKey; at: number; time: string }[] = night
     ? [
         { key: 'isha', at: isha, time: times.isha },
-        { key: 'midnight', at: nightClock(toMinutes(midnight(times))), time: midnight(times) },
+        midnightPoint,
         { key: 'fajr', at: fajr + 1440, time: times.fajr },
       ]
-    : (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((key) => ({ key, at: toMinutes(times[key]), time: times[key] }));
+    : [
+        ...(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((key) => ({ key, at: toMinutes(times[key]), time: times[key] })),
+        midnightPoint,
+      ];
 
   const start = points[0].at;
   const span = points[points.length - 1].at - start;

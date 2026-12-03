@@ -23,21 +23,26 @@ describe('next row', () => {
 });
 
 describe('day track', () => {
-  it('runs from dawn to Isha through the five adhans during the day', () => {
+  it('shows Shar’i midnight after the five adhans during the day', () => {
     const track = dayTrack(times, 15 * 60);
     expect(track.night).toBe(false);
-    expect(track.marks.map((m) => m.key)).toEqual(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']);
-    expect(track.marks.map((m) => m.state)).toEqual(['past', 'past', 'next', 'future', 'future']);
+    expect(track.marks.map((m) => m.key)).toEqual(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'midnight']);
+    expect(track.marks.map((m) => m.state)).toEqual(['past', 'past', 'next', 'future', 'future', 'future']);
     expect(track.marks[0].position).toBe(0);
-    expect(track.marks[4].position).toBe(1);
-    expect(track.progress).toBeCloseTo((15 * 60 - 270) / (1170 - 270));
+    expect(track.marks[5]).toMatchObject({ time: '23:15', position: 1 });
+    expect(track.progress).toBeCloseTo((15 * 60 - 270) / (1395 - 270));
   });
   it('places marks at their true time and lifts a crowded label above the bar', () => {
     const track = dayTrack(times, 15 * 60);
-    // Dawn 04:30 to Isha 19:30 is 900 minutes; dhuhr is 450 minutes in.
-    expect(track.marks.map((m) => m.position)).toEqual([0, 0.5, 660 / 900, 830 / 900, 1]);
-    // Maghrib (18:20) and Isha (19:30) are 70 minutes apart, so Isha's label goes above.
-    expect(track.marks.map((m) => m.lane)).toEqual([0, 0, 0, 0, 1]);
+    // Dawn 04:30 to midnight 23:15 is 1,125 minutes.
+    expect(track.marks.map((m) => m.position)).toEqual([0, 450 / 1125, 660 / 1125, 830 / 1125, 900 / 1125, 1]);
+    // Maghrib is too close to Asr to share its lane.
+    expect(track.marks.map((m) => m.lane)).toEqual([0, 0, 0, 1, 0, 0]);
+  });
+  it('places midnight after Isha when it falls after 00:00', () => {
+    const track = dayTrack({ ...times, fajr: '05:00', sunset: '20:00', maghrib: '20:20', isha: '21:00' }, 15 * 60);
+    expect(track.marks[4].position).toBeLessThan(1);
+    expect(track.marks[5]).toMatchObject({ key: 'midnight', time: '00:30', position: 1 });
   });
   it('runs from Isha through midnight to the next dawn at night', () => {
     // Shar'i midnight is halfway from sunset (18:00) to the next dawn (04:30): 23:15.

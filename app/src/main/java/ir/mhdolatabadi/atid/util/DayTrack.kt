@@ -52,7 +52,7 @@ object DayTracks {
     }
 
     /**
-     * The day track shown under the next prayer: from dawn to Isha with the five adhans during the day,
+     * The day track shown under the next prayer: from dawn through the five adhans to Shar'i midnight during the day,
      * and from Isha through Shar'i midnight to the next dawn at night.
      */
     fun dayTrack(times: PrayerTimes, nowMinutes: Int): DayTrack {
@@ -63,15 +63,17 @@ object DayTracks {
 
         // Night minutes are measured from Isha on a clock that runs past 24:00.
         fun nightClock(m: Int) = if (m < isha) m + 1440 else m
-        val points: List<Triple<String, Int, String>> = if (night) {
-            val mid = midnight(times)
+        val midnightTime = midnight(times)
+        val midnightPoint = Triple("midnight", nightClock(toMinutes(midnightTime)), midnightTime)
+        val points = if (night) {
             listOf(
                 Triple("isha", isha, times.isha),
-                Triple("midnight", nightClock(toMinutes(mid)), mid),
+                midnightPoint,
                 Triple("fajr", fajr + 1440, times.fajr)
             )
         } else {
-            listOf("fajr", "dhuhr", "asr", "maghrib", "isha").map { Triple(it, toMinutes(timeOf(times, it)), timeOf(times, it)) }
+            listOf("fajr", "dhuhr", "asr", "maghrib", "isha")
+                .map { key -> timeOf(times, key).let { time -> Triple(key, toMinutes(time), time) } } + midnightPoint
         }
 
         val start = points.first().second
