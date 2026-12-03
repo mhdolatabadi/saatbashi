@@ -8,6 +8,15 @@ export default defineConfig({
 
   base: '/',
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'official-prayer-tables', test: /official-prayer-times-\d+\.json$/ }],
+        },
+      },
+    },
+  },
   define: {
     // Which calendar years get static pages; fixed per build so the browser never disagrees with
     // the pre-rendered HTML around Nowruz.

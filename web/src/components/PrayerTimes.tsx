@@ -1,10 +1,11 @@
-import { midnight, type PrayerTimes } from '../lib/prayerTimes';
+import { OFFICIAL_PRAYER_SOURCE } from '../data/officialPrayerTimes';
+import { APPROXIMATE_NOTE, midnight, type PrayerSchedule } from '../lib/prayerTimes';
 import { nextRowAfter, prayerCountdown, rows, type RowKey } from './prayerRows';
 import { toPersianDigits } from '../lib/persianDate';
 import type { City } from '../data/cities';
 
 /** Today's times with the next one highlighted; [nowMinutes] is the minute of the day at the place. */
-export function PrayerTimesTable({ times, nowMinutes }: { times: PrayerTimes; nowMinutes: number }) {
+export function PrayerTimesTable({ times, nowMinutes }: { times: PrayerSchedule; nowMinutes: number }) {
   const values: Record<RowKey, string> = { ...times, midnight: midnight(times) };
   const next = nextRowAfter(values, nowMinutes)?.key;
   return (
@@ -38,4 +39,10 @@ export function CityPicker({ cities, value, onChange }: { cities: City[]; value:
       </select>
     </label>
   );
+}
+
+export function PrayerTimesSource({ official }: { official: boolean }) {
+  return official
+    ? <a href={OFFICIAL_PRAYER_SOURCE}>جدول رسمی مرکز تقویم دانشگاه تهران</a>
+    : APPROXIMATE_NOTE;
 }

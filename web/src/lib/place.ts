@@ -1,6 +1,7 @@
+import { officialPrayerTimes } from '../data/officialPrayerTimes';
 import { useState } from 'react';
 import { cities, cityBySlug, DEFAULT_CITY, type City } from '../data/cities';
-import { calculateForToday, calculateForTodayInIran, iranClock, type PrayerTimes } from './prayerTimes';
+import { calculateForToday, calculateForTodayInIran, iranClock, type PrayerSchedule } from './prayerTimes';
 import { requestDeviceLocation } from './location';
 
 /** Where prayer times are computed for: a city (on Iran time) or the device's position (on its own clock). */
@@ -8,10 +9,18 @@ export type Place = { kind: 'city'; city: City } | { kind: 'device'; latitude: n
 
 const STORAGE_KEY = 'saatbashi.city';
 
-export function timesFor(place: Place, now: Date = new Date()): PrayerTimes {
-  return place.kind === 'city'
-    ? calculateForTodayInIran(place.city.latitude, place.city.longitude, now)
-    : calculateForToday(place.latitude, place.longitude);
+export function timesFor(place: Place, now: Date = new Date()): PrayerSchedule {
+  if (place.kind === 'device') return calculateForToday(place.latitude, place.longitude);
+  const { year, month, day } = iranClock(now);
+  const atNoon = (offset: number) => new Date(year, month - 1, day + offset, 12);
+  const official = officialPrayerTimes(place.city.slug, atNoon(0));
+  if (!official) return calculateForTodayInIran(place.city.latitude, place.city.longitude, now);
+  const previous = officialPrayerTimes(place.city.slug, atNoon(-1));
+  return {
+    ...official,
+    tomorrowFajr: officialPrayerTimes(place.city.slug, atNoon(1))?.fajr,
+    previousEvening: previous,
+  };
 }
 
 /** Minute of the day at the place, to pick the next prayer. */

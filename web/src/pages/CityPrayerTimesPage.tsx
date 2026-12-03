@@ -1,8 +1,7 @@
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { ClientOnly } from '../components/ClientOnly';
 import { PublicLayout } from '../components/SiteChrome';
-import { PrayerTimesTable } from '../components/PrayerTimes';
-import { APPROXIMATE_NOTE } from '../lib/prayerTimes';
+import { PrayerTimesSource, PrayerTimesTable } from '../components/PrayerTimes';
 import { cities, cityBySlug, type City } from '../data/cities';
 import { minutesAt, timesFor } from '../lib/place';
 import { NotFoundPage } from './NotFoundPage';
@@ -26,7 +25,13 @@ function CityList({ current }: { current?: string }) {
 function TodayFor({ city }: { city: City }) {
   const now = new Date();
   const place = { kind: 'city', city } as const;
-  return <PrayerTimesTable times={timesFor(place, now)} nowMinutes={minutesAt(place, now)} />;
+  const times = timesFor(place, now);
+  return (
+    <>
+      <PrayerTimesTable times={times} nowMinutes={minutesAt(place, now)} />
+      <p className="ti-note"><PrayerTimesSource official={!!times.midnight} /> ساعت‌ها به وقت رسمی ایران‌اند.</p>
+    </>
+  );
 }
 
 export function CityPrayerTimesPage() {
@@ -41,7 +46,6 @@ export function CityPrayerTimesPage() {
           <ClientOnly fallback={<div className="ti-placeholder ti-placeholder--table" aria-hidden="true" />}>
             <TodayFor city={city} />
           </ClientOnly>
-          <p className="ti-note">{APPROXIMATE_NOTE} ساعت‌ها به وقت رسمی ایران‌اند.</p>
         </section>
         <PrayerMonthLinks city={city} />
         <section className="ti-about glass" aria-labelledby="cities-title">
@@ -63,12 +67,10 @@ export function PrayerTimesIndexPage() {
           <CityList />
         </section>
         <article className="ti-about glass">
-          <h2>اوقات شرعی چگونه محاسبه می‌شود؟</h2>
+          <h2>منبع اوقات شرعی</h2>
           <p>
-            اذان صبح، طلوع آفتاب، اذان ظهر، غروب آفتاب، اذان مغرب و نیمه‌شب شرعی هر شهر از روی موقعیت جغرافیایی آن و به
-            روش تهران (زاویه‌ی ۱۷٫۷ درجه برای صبح و ۴٫۵ درجه برای مغرب) محاسبه می‌شود. این اوقات تقریبی‌اند و ممکن است
-            حدود یک دقیقه با جدول رسمی تفاوت داشته باشند. برای شهرهای دیگر می‌توانید در <Link to="/app/prayer-times">صفحه‌ی
-            اوقات شرعی</Link> از موقعیت مکانی خود استفاده کنید.
+            برای روزهای تحت پوشش، اوقات شرعی مراکز استان‌ها از <PrayerTimesSource official /> خوانده می‌شود.
+            برای شهرهای دیگر می‌توانید در <Link to="/app/prayer-times">صفحهٔ اوقات شرعی</Link> از موقعیت مکانی خود استفاده کنید.
           </p>
         </article>
       </main>

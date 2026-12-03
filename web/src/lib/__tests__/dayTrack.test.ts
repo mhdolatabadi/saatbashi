@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayTiles, dayTrack, nextRow } from '../dayTrack';
-import type { PrayerTimes } from '../prayerTimes';
+import type { PrayerSchedule, PrayerTimes } from '../prayerTimes';
 
 const times: PrayerTimes = {
   fajr: '04:30',
@@ -68,4 +68,18 @@ describe('day tiles', () => {
   it("marks dawn as next after Isha, standing in for tomorrow's", () => {
     expect(dayTiles(times, 23 * 60).map((t) => t.state)).toEqual(['next', 'past', 'past', 'past', 'past', 'past', 'past', 'future']);
   });
+});
+
+it('uses the official midnight and dawn without calculating unpublished prayers', () => {
+  const official: PrayerSchedule = {
+    fajr: '05:28', sunrise: '06:57', dhuhr: '11:54', sunset: '16:51', maghrib: '17:11', midnight: '23:09',
+    previousEvening: { maghrib: '17:12', midnight: '23:08' }, tomorrowFajr: '05:29',
+  };
+  expect(dayTrack(official, 15 * 60).marks.map(({ key, time }) => [key, time])).toEqual([
+    ['fajr', '05:28'], ['dhuhr', '11:54'], ['maghrib', '17:11'], ['midnight', '23:09'],
+  ]);
+  expect(dayTrack(official, 2 * 60).marks.map(({ time }) => time)).toEqual(['17:12', '23:08', '05:28']);
+  expect(dayTrack(official, 21 * 60).marks.map(({ time }) => time)).toEqual(['17:11', '23:09', '05:29']);
+  expect(nextRow(official, 21 * 60)).toMatchObject({ time: '05:29', tomorrow: true });
+  expect(dayTiles(official, 15 * 60)).toHaveLength(6);
 });

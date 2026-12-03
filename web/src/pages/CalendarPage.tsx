@@ -15,6 +15,7 @@ import {
 import { hijriMonthName, toHijri } from '../lib/hijriDate';
 import { isHoliday, occasionsOn } from '../data/occasions';
 import { timesFor, usePlace } from '../lib/place';
+import { PrayerTimesSource } from '../components/PrayerTimes';
 import { ChevronIcon } from '../components/icons';
 import { SkyPage } from '../components/SkyPage';
 import './CalendarPage.css';
@@ -59,6 +60,7 @@ function TodayTimes() {
           </li>
         ))}
       </ul>
+      <p className="calendar-page__note"><PrayerTimesSource official={!!times.midnight} /></p>
     </section>
   );
 }

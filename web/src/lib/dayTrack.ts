@@ -1,4 +1,4 @@
-import { midnight, type PrayerTimes } from './prayerTimes';
+import { midnight, type PrayerSchedule, type PrayerTimes } from './prayerTimes';
 
 export type TrackKey = keyof PrayerTimes | 'midnight';
 
@@ -14,7 +14,7 @@ const labels: Record<TrackKey, { full: string; short: string }> = {
 };
 
 /** Today's rows in order, as the prayer page lists them. */
-export const dayRows: TrackKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'sunset', 'maghrib', 'isha'];
+export const dayRows: (keyof PrayerTimes)[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'sunset', 'maghrib', 'isha'];
 
 export type MarkState = 'past' | 'next' | 'future';
 
@@ -48,36 +48,51 @@ function toMinutes(hhmm: string): number {
 
 
 /** The next row after [nowMinutes] (minute of the day at the place), or tomorrow's dawn after the last one. */
-export function nextRow(times: PrayerTimes, nowMinutes: number): DayTrack['next'] {
-  const key = dayRows.find((k) => toMinutes(times[k as keyof PrayerTimes]) > nowMinutes);
+export function nextRow(times: PrayerSchedule, nowMinutes: number): DayTrack['next'] {
+  const key = dayRows.find((k) => {
+    const time = times[k];
+    return time !== undefined && toMinutes(time) > nowMinutes;
+  });
   const tomorrow = key === undefined;
-  const k = (key ?? 'fajr') as keyof PrayerTimes;
-  const at = toMinutes(times[k]) + (tomorrow ? 1440 : 0);
-  return { key: k, label: labels[k].full, shortLabel: labels[k].short, time: times[k], minutesLeft: at - nowMinutes, tomorrow };
+  const k = key ?? 'fajr';
+  const time = (tomorrow ? times.tomorrowFajr : times[k]) ?? times.fajr;
+  const at = toMinutes(time) + (tomorrow ? 1440 : 0);
+  return { key: k, label: labels[k].full, shortLabel: labels[k].short, time, minutesLeft: at - nowMinutes, tomorrow };
 }
 
 /**
  * The day track shown under the next prayer: from dawn through the five adhans to Shar'i midnight during the day,
  * and from Isha through Shar'i midnight to the next dawn at night.
  */
-export function dayTrack(times: PrayerTimes, nowMinutes: number): DayTrack {
+export function dayTrack(times: PrayerSchedule, nowMinutes: number): DayTrack {
   const next = nextRow(times, nowMinutes);
   const fajr = toMinutes(times.fajr);
-  const isha = toMinutes(times.isha);
-  const night = nowMinutes < fajr || nowMinutes >= isha;
+  const eveningKey = times.isha ? 'isha' : 'maghrib';
+  const eveningTime = times.isha ?? times.maghrib;
+  const evening = toMinutes(eveningTime);
+  const beforeDawn = nowMinutes < fajr;
+  const nightFajr = beforeDawn || !times.midnight ? times.fajr : times.tomorrowFajr;
+  const night = (beforeDawn || nowMinutes >= evening) &&
+    (!times.midnight || (beforeDawn ? !!times.previousEvening : !!nightFajr));
 
-  // Night minutes are measured from Isha on a clock that runs past 24:00.
-  const nightClock = (m: number) => (m < isha ? m + 1440 : m);
+  // Night minutes run past 24:00. Before dawn, use yesterday's published evening.
+  const nightEvening = beforeDawn ? times.previousEvening?.maghrib ?? eveningTime : eveningTime;
+  const nightStart = toMinutes(nightEvening);
+  const nightClock = (m: number) => (m < nightStart ? m + 1440 : m);
   const midnightTime = midnight(times);
-  const midnightPoint = { key: 'midnight' as const, at: nightClock(toMinutes(midnightTime)), time: midnightTime };
-  const points: { key: TrackKey; at: number; time: string }[] = night
+  const midnightPoint = { key: 'midnight' as const, at: toMinutes(midnightTime) + (toMinutes(midnightTime) < evening ? 1440 : 0), time: midnightTime };
+  const nightMidnight = beforeDawn ? times.previousEvening?.midnight ?? midnightTime : midnightTime;
+  const points: { key: TrackKey; at: number; time: string }[] = night && nightFajr
     ? [
-        { key: 'isha', at: isha, time: times.isha },
-        midnightPoint,
-        { key: 'fajr', at: fajr + 1440, time: times.fajr },
+        { key: eveningKey, at: nightStart, time: nightEvening },
+        { key: 'midnight', at: nightClock(toMinutes(nightMidnight)), time: nightMidnight },
+        { key: 'fajr', at: toMinutes(nightFajr) + 1440, time: nightFajr },
       ]
     : [
-        ...(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((key) => ({ key, at: toMinutes(times[key]), time: times[key] })),
+        ...(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).flatMap((key) => {
+          const time = times[key];
+          return time === undefined ? [] : [{ key, at: toMinutes(time), time }];
+        }),
         midnightPoint,
       ];
 
@@ -106,14 +121,15 @@ export function dayTrack(times: PrayerTimes, nowMinutes: number): DayTrack {
 }
 
 /** Each of today's rows plus Shar'i midnight, marked past, next or upcoming. Midnight is never dimmed. */
-export function dayTiles(times: PrayerTimes, nowMinutes: number): { key: TrackKey; label: string; time: string; state: MarkState }[] {
+export function dayTiles(times: PrayerSchedule, nowMinutes: number): { key: TrackKey; label: string; time: string; state: MarkState }[] {
   const next = nextRow(times, nowMinutes);
-  const rows = dayRows.map((key) => {
-    const time = times[key as keyof PrayerTimes];
+  const rows = dayRows.flatMap((key) => {
+    const time = times[key];
+    if (time === undefined) return [];
     const state: MarkState = key === next.key && !next.tomorrow ? 'next' : toMinutes(time) <= nowMinutes ? 'past' : 'future';
-    return { key, label: labels[key].full, time, state };
+    return [{ key, label: labels[key].full, time, state }];
   });
   // After Isha the next row is tomorrow's dawn: today's dawn tile stands in for it.
-  if (next.tomorrow) rows[0].state = 'next';
+  if (next.tomorrow && (!times.midnight || times.tomorrowFajr)) rows[0].state = 'next';
   return [...rows, { key: 'midnight', label: labels.midnight.full, time: midnight(times), state: 'future' }];
 }
