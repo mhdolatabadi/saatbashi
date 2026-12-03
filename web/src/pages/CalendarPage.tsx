@@ -1,4 +1,4 @@
-import { calendarLunarDate } from '../data/officialLunarDates';
+import { calendarLunarDate, officialLunarDate } from '../data/officialLunarDates';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -108,6 +108,7 @@ function CalendarPageView() {
     return {
       cells,
       occasions,
+      hasOfficialDates: !!officialLunarDate(first) && !!officialLunarDate(last),
       hijriSpan: span([hijriMonthName(h1.month), h1.year], [hijriMonthName(h2.month), h2.year]),
       gregorianSpan: span(
         [gregorianMonthNames[first.getMonth()], first.getFullYear()],
@@ -198,7 +199,7 @@ function CalendarPageView() {
         </section>
       )}
 
-      <p className="calendar-page__note">{LUNAR_NOTE}</p>
+      {!month.hasOfficialDates && <p className="calendar-page__note">{LUNAR_NOTE}</p>}
     </SkyPage>
   );
 }

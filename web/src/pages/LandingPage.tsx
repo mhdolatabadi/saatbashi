@@ -1,4 +1,4 @@
-import { calendarLunarDate } from '../data/officialLunarDates';
+import { calendarLunarDate, officialLunarDate } from '../data/officialLunarDates';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -287,9 +287,9 @@ function CalendarSection({ now }: { now: Date }) {
             <OccasionList items={monthOccasions.slice(4)} />
           </details>
         )}
-        <p className="ti-note">
-          تاریخ‌های قمری محاسبه‌ای‌اند و ممکن است با تقویم رسمی کشور یک روز اختلاف داشته باشند.
-        </p>
+        {cells.some(({ date }) => !officialLunarDate(date)) && (
+          <p className="ti-note">تاریخ‌های قمری خارج از پوشش تقویم رسمی ممکن است یک روز اختلاف داشته باشند.</p>
+        )}
       </section>
     </>
   );

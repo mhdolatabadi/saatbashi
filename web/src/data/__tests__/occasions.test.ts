@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isHoliday, occasionsOn } from '../occasions';
-import { calendarLunarDate } from '../officialLunarDates';
+import { calendarLunarDate, officialLunarDate } from '../officialLunarDates';
 import { toHijri } from '../../lib/hijriDate';
 
 const noon = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
@@ -13,6 +13,13 @@ const holidays1405 = [
 ];
 
 describe('lunar dates', () => {
+  it('looks up the published 1406 lunar dates and stops at the edition boundary', () => {
+    expect(officialLunarDate(noon(2027, 3, 21))).toEqual({ year: 1448, month: 10, day: 12 });
+    expect(officialLunarDate(noon(2027, 6, 6))).toEqual({ year: 1449, month: 1, day: 1 });
+    expect(officialLunarDate(noon(2028, 3, 19))).toEqual({ year: 1449, month: 10, day: 22 });
+    expect(officialLunarDate(noon(2028, 3, 20))).toBeUndefined();
+  });
+
   it('uses the Umm al-Qura calendar', () => {
     expect(toHijri(noon(2026, 9, 30))).toEqual({ year: 1448, month: 4, day: 19 });
   });
@@ -41,8 +48,8 @@ describe('occasions and holidays', () => {
       if (titles(day).some((t) => t.startsWith('شهادت حضرت امام رضا'))) {
         found++;
         const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1, 12);
-        expect(toHijri(day).month).toBe(2);
-        expect(toHijri(next)).toMatchObject({ month: 3, day: 1 });
+        expect(calendarLunarDate(day).month).toBe(2);
+        expect(calendarLunarDate(next)).toMatchObject({ month: 3, day: 1 });
       }
     }
     expect(found).toBe(3);
