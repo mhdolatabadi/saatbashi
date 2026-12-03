@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CalendarIcon, ClockIcon } from './icons';
 import './AppShell.css';
 
@@ -14,6 +14,9 @@ export function AppShell() {
   // Keyed by path so every navigation plays the page entrance.
   return (
     <div className="app-shell">
+      <header className="app-shell__header">
+        <Link className="app-shell__home" to="/">صفحهٔ اصلی</Link>
+      </header>
       <main key={pathname} className="app-shell__content page-enter">
         <Outlet />
       </main>

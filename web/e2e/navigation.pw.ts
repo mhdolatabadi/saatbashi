@@ -40,3 +40,26 @@ test('legacy qada remains readable and navigation preserves its data', async ({ 
   await expect(page).toHaveURL(/\/app\/calendar$/);
   expect(await page.evaluate(() => [localStorage.getItem('qada_fajr'), localStorage.getItem('qada_fast')])).toEqual(['7', '4']);
 });
+
+for (const [label, path] of [
+  ['تقویم', '/app/calendar'],
+  ['اوقات شرعی', '/app/prayer-times'],
+  ['تبدیل تاریخ', '/date-converter'],
+]) {
+  test(`returns home from ${path} at 360px`, async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('navigation', { name: 'بخش‌ها' }).getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    const home = page.getByRole('banner').getByRole('link', {
+      name: path.startsWith('/app/') ? 'صفحهٔ اصلی' : 'ساعت‌باشی',
+      exact: true,
+    });
+    for (const directEntry of [false, true]) {
+      if (directEntry) await page.goto(path);
+      await expect(home).toBeInViewport();
+      expect((await home.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await home.click();
+      await expect(page).toHaveURL('/');
+    }
+  });
+}
