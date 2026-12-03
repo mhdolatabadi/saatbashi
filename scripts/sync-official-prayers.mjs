@@ -87,14 +87,17 @@ async function sync(out) {
     const currentYear = Number(new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZone: 'Asia/Tehran' }).formatToParts(new Date()).find(({ type }) => type === 'year')?.value);
     const editions = yearLinks.filter(({ year }) => year === currentYear || year === currentYear + 1);
     if (!editions.some(({ year }) => year === currentYear)) throw new Error('Current official edition unavailable');
+    let currentTables = 0;
     for (const { year, url } of editions) {
       const documents = await links(context, url);
       await mkdir(join(out, String(year)), { recursive: true });
+      let available = 0;
       for (let i = 0; i < cities.length; i += 4) {
-        await Promise.all(cities.slice(i, i + 4).map(async (city) => {
+        const batch = cities.slice(i, i + 4);
+        const results = await Promise.allSettled(batch.map(async (city) => {
           const document = documents.find(({ title, url: href }) =>
             normalize(title) === normalize(city.name) && fromUniversity(href) && /\.pdf(?:[/?]|$)/i.test(href));
-          if (!document) throw new Error(`Official table missing for ${city.slug}`);
+          if (!document) throw new Error('Official PDF link missing');
           const file = join(dir, `${city.slug}.pdf`);
           await writeFile(file, await downloadPdf(context, document.url));
           const text = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' });
@@ -102,8 +105,19 @@ async function sync(out) {
           await writeFile(join(out, String(year), `${city.slug}.json`),
             JSON.stringify({ city: city.slug, year, source: document.url, months }) + '\n');
         }));
+        results.forEach((result, index) => {
+          if (result.status === 'fulfilled') {
+            available++;
+          } else {
+            console.warn(`::warning::${year}/${batch[index].slug}: ${result.reason.message}`);
+          }
+        });
       }
+      console.log(`Validated ${available}/${cities.length} city tables for ${year}`);
+      if (year === currentYear) currentTables = available;
     }
+    if (currentTables === 0) throw new Error('No current-year tables were validated');
+
   } finally {
     await browser.close();
     await rm(dir, { recursive: true, force: true });
