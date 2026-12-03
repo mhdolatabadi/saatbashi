@@ -41,7 +41,7 @@ object Occasions {
     private fun partsOf(date: Date, calendar: OccasionCalendar, hijriOf: (Date) -> HijriDate): Pair<Int, Int> =
         when (calendar) {
             OccasionCalendar.SOLAR -> PersianDateUtils.fromDate(date).let { it.month to it.day }
-            OccasionCalendar.LUNAR -> hijriOf(date).let { it.month to it.day }
+            OccasionCalendar.LUNAR -> calendarLunarDate(date, hijriOf).let { it.month to it.day }
             OccasionCalendar.GREGORIAN -> Calendar.getInstance().apply { time = date }
                 .let { (it.get(Calendar.MONTH) + 1) to it.get(Calendar.DAY_OF_MONTH) }
         }
