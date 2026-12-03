@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat
 import ir.mhdolatabadi.atid.MainActivity
 import ir.mhdolatabadi.atid.R
 import ir.mhdolatabadi.atid.util.DateLabels
-import ir.mhdolatabadi.atid.util.DayTrack
+import ir.mhdolatabadi.atid.util.DayTracks
 import ir.mhdolatabadi.atid.util.PersianDateUtils
 import ir.mhdolatabadi.atid.util.PrayerTimes
 import java.util.Date
@@ -55,7 +55,7 @@ object DailyNotificationHelper {
             setTextViewText(R.id.daily_prayer_sunset, PersianDateUtils.toPersianDigits(times.sunset))
             setTextViewText(R.id.daily_prayer_maghrib, PersianDateUtils.toPersianDigits(times.maghrib))
             setTextViewText(R.id.daily_prayer_isha, PersianDateUtils.toPersianDigits(times.isha))
-            setTextViewText(R.id.daily_prayer_midnight, PersianDateUtils.toPersianDigits(DayTrack.midnight(times)))
+            setTextViewText(R.id.daily_prayer_midnight, PersianDateUtils.toPersianDigits(DayTracks.midnight(times)))
         }
 
         val contentIntent = PendingIntent.getActivity(
