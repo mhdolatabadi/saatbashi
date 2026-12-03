@@ -2,7 +2,7 @@ import { fromDate } from '../lib/persianDate';
 import type { PrayerSchedule } from '../lib/prayerTimes';
 import tables1405 from './official-prayer-times-1405.json';
 
-// University of Tehran Calendar Center tables, transcribed in the official-prayer-data branch.
+// University of Tehran Calendar Center tables, from official-prayer-data at 5010231508afedcd4bce85ed70880b5fab53f523.
 // Each day stores six four-digit clocks in publication order, without punctuation.
 export const OFFICIAL_PRAYER_SOURCE = 'https://calendar.ut.ac.ir/اوقات-شرعي-مراکز-استانها';
 const tables: Record<number, Partial<Record<string, string[]>>> = { 1405: tables1405 };

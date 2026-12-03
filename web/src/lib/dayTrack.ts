@@ -61,8 +61,8 @@ export function nextRow(times: PrayerSchedule, nowMinutes: number): DayTrack['ne
 }
 
 /**
- * The day track shown under the next prayer: from dawn through the five adhans to Shar'i midnight during the day,
- * and from Isha through Shar'i midnight to the next dawn at night.
+ * The day track shown under the next prayer: from dawn through the available adhans to Shar'i midnight during the day,
+ * and from the last evening adhan through Shar'i midnight to the next dawn at night.
  */
 export function dayTrack(times: PrayerSchedule, nowMinutes: number): DayTrack {
   const next = nextRow(times, nowMinutes);
@@ -80,7 +80,12 @@ export function dayTrack(times: PrayerSchedule, nowMinutes: number): DayTrack {
   const nightStart = toMinutes(nightEvening);
   const nightClock = (m: number) => (m < nightStart ? m + 1440 : m);
   const midnightTime = midnight(times);
-  const midnightPoint = { key: 'midnight' as const, at: toMinutes(midnightTime) + (toMinutes(midnightTime) < evening ? 1440 : 0), time: midnightTime };
+  const midnightMinutes = toMinutes(midnightTime);
+  const midnightPoint = {
+    key: 'midnight' as const,
+    at: midnightMinutes + (midnightMinutes < evening ? 1440 : 0),
+    time: midnightTime,
+  };
   const nightMidnight = beforeDawn ? times.previousEvening?.midnight ?? midnightTime : midnightTime;
   const points: { key: TrackKey; at: number; time: string }[] = night && nightFajr
     ? [
