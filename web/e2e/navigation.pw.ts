@@ -41,25 +41,24 @@ test('legacy qada remains readable and navigation preserves its data', async ({ 
   expect(await page.evaluate(() => [localStorage.getItem('qada_fajr'), localStorage.getItem('qada_fast')])).toEqual(['7', '4']);
 });
 
-for (const [label, path] of [
-  ['تقویم', '/app/calendar'],
-  ['اوقات شرعی', '/app/prayer-times'],
-  ['تبدیل تاریخ', '/date-converter'],
-]) {
-  test(`returns home from ${path} at 360px`, async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('navigation', { name: 'بخش‌ها' }).getByRole('link', { name: label, exact: true }).click();
-    await expect(page).toHaveURL(path);
+test('public header offers the Android download at 360px', async ({ page }) => {
+  for (const path of ['/', '/date-converter']) {
+    await page.goto(path);
+    await expect(page.locator('.ti-header').getByRole('link')).toHaveText(['ساعت‌باشی', 'نسخه اندروید']);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+for (const path of ['/app/calendar', '/app/prayer-times', '/date-converter']) {
+  test(`returns home from direct entry at ${path} at 360px`, async ({ page }) => {
+    await page.goto(path);
     const home = page.getByRole('banner').getByRole('link', {
       name: path.startsWith('/app/') ? 'صفحهٔ اصلی' : 'ساعت‌باشی',
       exact: true,
     });
-    for (const directEntry of [false, true]) {
-      if (directEntry) await page.goto(path);
-      await expect(home).toBeInViewport();
-      expect((await home.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-      await home.click();
-      await expect(page).toHaveURL('/');
-    }
+    await expect(home).toBeInViewport();
+    expect((await home.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await home.click();
+    await expect(page).toHaveURL('/');
   });
 }

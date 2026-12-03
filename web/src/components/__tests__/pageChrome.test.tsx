@@ -34,7 +34,7 @@ describe('unobstructed page chrome', () => {
     const html = renderToStaticMarkup(<MemoryRouter><PublicLayout><main>تقویم</main></PublicLayout></MemoryRouter>);
     expect(html).not.toContain('/app/home');
     expect(html).not.toContain('قضا');
-    expect(html).toContain('/app/calendar');
+    expect(html).toContain('href="/calendar"');
     expect(html).toContain('/app/prayer-times');
     expect(html).toContain('href="/privacy"');
   });
