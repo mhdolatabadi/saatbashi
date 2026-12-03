@@ -63,6 +63,12 @@ jobs:
       - run: chmod +x gradlew
       # Unit tests share reference values with the web tests, so the two ports cannot drift.
       - run: ./gradlew testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Saatbashi-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
 
   deployment-config:
     runs-on: ubuntu-latest

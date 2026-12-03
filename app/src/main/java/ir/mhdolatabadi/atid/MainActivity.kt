@@ -17,7 +17,6 @@ import ir.mhdolatabadi.atid.notification.DailyNotificationHelper
 import ir.mhdolatabadi.atid.notification.PrayerAlertScheduler
 import ir.mhdolatabadi.atid.ui.AtidApp
 import ir.mhdolatabadi.atid.ui.theme.AtidTheme
-import ir.mhdolatabadi.atid.util.LocationUtils
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -66,8 +65,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun postDailyNotification() {
-        val coordinates = LocationUtils.resolve(this)
-        val times = LocationUtils.timesForToday(coordinates)
-        DailyNotificationHelper.show(this, times)
+        DailyNotificationHelper.enqueue(this)
     }
 }

@@ -27,10 +27,14 @@
     <string name="label_sunset">غروب آفتاب</string>
     <string name="label_maghrib">اذان مغرب</string>
     <string name="label_isha">اذان عشا</string>
+    <string name="label_shari_midnight">نیمه‌شب شرعی</string>
 
     <string name="notification_channel_name">تاریخ و اوقات شرعی</string>
     <string name="notification_channel_description">نمایش دائمی تاریخ روز و اوقات شرعی در نوار اعلان‌ها</string>
-    <string name="notification_summary_line">اذان ظهر %1$s • اذان مغرب %2$s</string>
+    <string name="notification_summary_line">ظهر %1$s  ·  مغرب %2$s</string>
+    <string name="notification_official_source">%1$s · مرکز تقویم دانشگاه تهران</string>
+    <string name="notification_choose_official_city">برای دریافت جدول رسمی، یک شهر انتخاب کنید.</string>
+    <string name="notification_official_times_unavailable">جدول رسمی %1$s برای امروز در دسترس نیست.</string>
     <string name="prayer_alert_channel_name">اعلان اذان</string>
     <string name="prayer_alert_channel_description">اعلان سر وقت هر نمازی که یادآوری‌اش روشن است</string>
     <string name="prayer_alert_text">ساعت %1$s %2$s (زمان تقریبی)</string>

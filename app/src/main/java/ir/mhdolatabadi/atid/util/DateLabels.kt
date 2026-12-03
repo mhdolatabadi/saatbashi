@@ -6,8 +6,9 @@ import java.util.Date
 /** Persian labels for a day in each calendar; mirrors web/src/lib/dateLabels.ts. */
 object DateLabels {
 
-    fun solar(date: Date): String {
-        val p = PersianDateUtils.fromDate(date)
+    fun solar(date: Date): String = solar(PersianDateUtils.fromDate(date))
+
+    fun solar(p: PersianDate): String {
         return "${PersianDateUtils.weekdayName(p.dayOfWeek)} ${PersianDateUtils.toPersianDigits(p.day)} " +
             "${PersianDateUtils.monthName(p.month)} ${PersianDateUtils.toPersianDigits(p.year)}"
     }

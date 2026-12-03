@@ -72,7 +72,7 @@ class NotificationsViewModel(application: Application) : AndroidViewModel(applic
                 notificationsAllowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
             )
         )
-        DailyNotificationHelper.show(context, times)
+        DailyNotificationHelper.enqueue(context)
         // The place may have changed, which moves every adhan.
         PrayerAlertScheduler.reschedule(context)
         PrayerWidget.update(context)
