@@ -20,9 +20,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28])
+@Config(sdk = [28], qualifiers = "fa-rIR-w360dp-h800dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DailyNotificationHelperTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
@@ -57,7 +59,7 @@ class DailyNotificationHelperTest {
         )
         timetable.layout(0, 0, width, timetable.measuredHeight)
         assertEquals(View.LAYOUT_DIRECTION_RTL, timetable.layoutDirection)
-        assertTrue(timetable.height <= 200 * density)
+        assertTrue("Expanded content was ${timetable.height / density}dp tall", timetable.height <= 200 * density)
         assertEquals(dateLine, dateView.text.toString())
         assertEquals(
             context.getString(R.string.notification_official_source, "تهران"),
