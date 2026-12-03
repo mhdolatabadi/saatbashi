@@ -12,8 +12,7 @@ object DateLabels {
             "${PersianDateUtils.monthName(p.month)} ${PersianDateUtils.toPersianDigits(p.year)}"
     }
 
-    fun hijri(date: Date): String {
-        val h = HijriDates.of(date)
+    fun hijri(date: Date, h: HijriDate = HijriDates.of(date)): String {
         return "${PersianDateUtils.toPersianDigits(h.day)} ${HijriDates.monthName(h.month)} ${PersianDateUtils.toPersianDigits(h.year)}"
     }
 

@@ -1,3 +1,4 @@
+import { calendarLunarDate, officialLunarDate } from '../data/officialLunarDates';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -11,7 +12,7 @@ import {
   toPersianDigits,
   weekdayIndexSaturdayFirst,
 } from '../lib/persianDate';
-import { hijriMonthName, toHijri } from '../lib/hijriDate';
+import { hijriMonthName } from '../lib/hijriDate';
 import { minutesAt, placeLabel, timesFor, usePlace } from '../lib/place';
 import { CityPicker, PrayerTimesSource, PrayerTimesTable } from '../components/PrayerTimes';
 import { formatDuration } from '../lib/prayerTimes';
@@ -83,7 +84,7 @@ function HomeHero({ now, place }: { now: Date; place: PlaceState['place'] }) {
         </div>
         <div className="home-hero__date">
           <dt>هجری قمری</dt>
-          <dd>{hijriLabel(now)}</dd>
+          <dd>{hijriLabel(now, calendarLunarDate(now))}</dd>
         </div>
         <div className="home-hero__date">
           <dt>میلادی</dt>
@@ -123,8 +124,8 @@ function buildCells(year: number, month: number): Cell[] {
 }
 
 function rangeLabel(first: Date, last: Date): { hijri: string; gregorian: string } {
-  const h1 = toHijri(first);
-  const h2 = toHijri(last);
+  const h1 = calendarLunarDate(first);
+  const h2 = calendarLunarDate(last);
   const hijri =
     h1.month === h2.month
       ? `${hijriMonthName(h1.month)} ${toPersianDigits(h1.year)}`
@@ -251,7 +252,7 @@ function CalendarSection({ now }: { now: Date }) {
               >
                 <span className="ti-day__solar">{toPersianDigits(cell.solarDay)}</span>
                 <span className="ti-day__sub">
-                  <span className="ti-day__hijri">{toArabicDigits(toHijri(cell.date).day)}</span>
+                  <span className="ti-day__hijri">{toArabicDigits(calendarLunarDate(cell.date).day)}</span>
                   <span className="ti-day__gregorian">{cell.date.getDate()}</span>
                 </span>
               </button>
@@ -271,7 +272,7 @@ function CalendarSection({ now }: { now: Date }) {
         <div key={selected.toDateString()} className="ti-selected">
           <div className="ti-selected__dates">
             <strong>{solarLabel(selected)}</strong>
-            <span>{hijriLabel(selected)}</span>
+            <span>{hijriLabel(selected, calendarLunarDate(selected))}</span>
             <span dir="ltr">{gregorianLabel(selected)}</span>
           </div>
           <OccasionList items={occasionsOn(selected).map((occasion) => ({ occasion }))} />
@@ -287,9 +288,9 @@ function CalendarSection({ now }: { now: Date }) {
             <OccasionList items={monthOccasions.slice(4)} />
           </details>
         )}
-        <p className="ti-note">
-          تاریخ‌های قمری محاسبه‌ای‌اند و ممکن است با تقویم رسمی کشور یک روز اختلاف داشته باشند.
-        </p>
+        {cells.some(({ date }) => !officialLunarDate(date)) && (
+          <p className="ti-note">تاریخ‌های قمری خارج از پوشش تقویم رسمی ممکن است یک روز اختلاف داشته باشند.</p>
+        )}
       </section>
     </>
   );

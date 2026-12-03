@@ -6,8 +6,7 @@ export function solarLabel(date: Date): string {
   return `${weekdayName(p.dayOfWeek)} ${toPersianDigits(p.day)} ${monthName(p.month)} ${toPersianDigits(p.year)}`;
 }
 
-export function hijriLabel(date: Date): string {
-  const h = toHijri(date);
+export function hijriLabel(date: Date, h = toHijri(date)): string {
   return `${toPersianDigits(h.day)} ${hijriMonthName(h.month)} ${toPersianDigits(h.year)}`;
 }
 

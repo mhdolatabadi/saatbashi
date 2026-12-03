@@ -1,11 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { PublicLayout } from '../components/SiteChrome';
+import { officialLunarDate } from '../data/officialLunarDates';
 import { isHoliday, occasionsOn } from '../data/occasions';
 import {
   calendarYears, gregorianDayLabel, hijriDayLabel, monthDays, monthPath, monthSlugs, monthSpan, monthTitle,
   parseMonth, parseYear, shiftMonth, solarDayLabel, yearPath,
 } from '../lib/calendarPages';
-import { daysInMonth, monthName, toPersianDigits, weekdayName } from '../lib/persianDate';
+import { daysInMonth, monthName, toGregorianDate, toPersianDigits, weekdayName } from '../lib/persianDate';
 import { NotFoundPage } from './NotFoundPage';
 import './LandingPage.css';
 import './CalendarArchivePages.css';
@@ -77,7 +78,7 @@ export function CalendarMonthPage() {
               );
             })}
           </ol>
-          <p className="ti-note">{LUNAR_NOTE}</p>
+          {(!officialLunarDate(days[0]) || !officialLunarDate(days[days.length - 1])) && <p className="ti-note">{LUNAR_NOTE}</p>}
         </section>
 
         <section className="ti-about glass" aria-labelledby="month-more">
@@ -137,7 +138,8 @@ export function CalendarYearPage() {
               </li>
             ))}
           </ul>
-          <p className="ti-note">{LUNAR_NOTE}</p>
+          {(!officialLunarDate(nowruz) || !officialLunarDate(toGregorianDate(year, 12, daysInMonth(year, 12)))) &&
+            <p className="ti-note">{LUNAR_NOTE}</p>}
         </section>
 
         <nav className="ti-about glass" aria-label="سال‌های دیگر">

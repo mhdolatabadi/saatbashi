@@ -1,9 +1,10 @@
 import { officialPrayerTimes } from '../data/officialPrayerTimes';
+import { calendarLunarDate } from '../data/officialLunarDates';
 // Static yearly and monthly calendar pages (/calendar/1405, /calendar/1405/mehr). Their content
 // depends only on the year and month, never on "today", so it is safe to pre-render in full.
 
 import { daysInMonth, fromDate, gregorianMonthNames, monthName, toGregorianDate, toPersianDigits } from './persianDate';
-import { hijriMonthName, toHijri } from './hijriDate';
+import { hijriMonthName } from './hijriDate';
 import { calculate, IRAN_UTC_OFFSET, midnight } from './prayerTimes';
 import type { City } from '../data/cities';
 
@@ -67,7 +68,7 @@ export function gregorianDayLabel(date: Date): string {
 }
 
 export function hijriDayLabel(date: Date): string {
-  const h = toHijri(date);
+  const h = calendarLunarDate(date);
   return `${toPersianDigits(h.day)} ${hijriMonthName(h.month)} ${toPersianDigits(h.year)}`;
 }
 
@@ -81,8 +82,8 @@ export function monthSpan(year: number, month: number): { hijri: string; gregori
   const days = monthDays(year, month);
   const first = days[0];
   const last = days[days.length - 1];
-  const h1 = toHijri(first);
-  const h2 = toHijri(last);
+  const h1 = calendarLunarDate(first);
+  const h2 = calendarLunarDate(last);
   const hijri = h1.month === h2.month && h1.year === h2.year
     ? `${hijriMonthName(h1.month)} ${toPersianDigits(h1.year)}`
     : `${hijriMonthName(h1.month)}${h1.year !== h2.year ? ` ${toPersianDigits(h1.year)}` : ''} – ${hijriMonthName(h2.month)} ${toPersianDigits(h2.year)}`;
