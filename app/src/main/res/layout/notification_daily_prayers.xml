@@ -9,14 +9,13 @@
         android:id="@+id/daily_prayer_date"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
+        android:layout_marginBottom="8dp"
         android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
         android:textDirection="rtl" />
 
     <LinearLayout style="@style/DailyPrayerRow">
 
-        <LinearLayout
-            style="@style/DailyPrayerCell">
+        <LinearLayout style="@style/DailyPrayerCell">
 
             <TextView
                 style="@style/DailyPrayerLabel"
@@ -29,7 +28,7 @@
 
         <LinearLayout
             style="@style/DailyPrayerCell"
-            android:layout_marginStart="16dp">
+            android:layout_marginStart="6dp">
 
             <TextView
                 style="@style/DailyPrayerLabel"
@@ -43,8 +42,7 @@
 
     <LinearLayout style="@style/DailyPrayerRow">
 
-        <LinearLayout
-            style="@style/DailyPrayerCell">
+        <LinearLayout style="@style/DailyPrayerCell">
 
             <TextView
                 style="@style/DailyPrayerLabel"
@@ -57,7 +55,7 @@
 
         <LinearLayout
             style="@style/DailyPrayerCell"
-            android:layout_marginStart="16dp">
+            android:layout_marginStart="6dp">
 
             <TextView
                 style="@style/DailyPrayerLabel"
@@ -71,8 +69,7 @@
 
     <LinearLayout style="@style/DailyPrayerRow">
 
-        <LinearLayout
-            style="@style/DailyPrayerCell">
+        <LinearLayout style="@style/DailyPrayerCell">
 
             <TextView
                 style="@style/DailyPrayerLabel"
@@ -85,7 +82,7 @@
 
         <LinearLayout
             style="@style/DailyPrayerCell"
-            android:layout_marginStart="16dp">
+            android:layout_marginStart="6dp">
 
             <TextView
                 style="@style/DailyPrayerLabel"
@@ -99,8 +96,7 @@
 
     <LinearLayout style="@style/DailyPrayerRow">
 
-        <LinearLayout
-            style="@style/DailyPrayerCell">
+        <LinearLayout style="@style/DailyPrayerCell">
 
             <TextView
                 style="@style/DailyPrayerLabel"
@@ -113,7 +109,8 @@
 
         <LinearLayout
             style="@style/DailyPrayerCell"
-            android:layout_marginStart="16dp">
+            android:layout_marginStart="6dp"
+            android:background="@drawable/notification_prayer_night">
 
             <TextView
                 style="@style/DailyPrayerLabel"
