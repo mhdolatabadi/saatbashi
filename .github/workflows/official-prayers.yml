@@ -1,0 +1,49 @@
+name: Sync official prayer tables
+
+on:
+  schedule:
+    - cron: '15 20 * * *' # 23:45 in Iran, ahead of the daily notification refresh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: official-prayer-tables
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: node scripts/sync-official-prayers.test.mjs
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: sudo apt-get install -y poppler-utils
+      - run: node scripts/sync-official-prayers.mjs "$RUNNER_TEMP/official-tables"
+      - name: Publish validated tables
+        run: |
+          set -euo pipefail
+          branch=official-prayer-data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch origin "$branch"
+            git worktree add --detach "$RUNNER_TEMP/prayer-publish" FETCH_HEAD
+            cd "$RUNNER_TEMP/prayer-publish"
+          else
+            git switch --orphan "$branch"
+          fi
+          cp -r "$RUNNER_TEMP/official-tables/"* .
+          git add -- '[0-9][0-9][0-9][0-9]/'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Sync the University of Tehran prayer tables'
+            git push origin "HEAD:refs/heads/$branch"
+          fi

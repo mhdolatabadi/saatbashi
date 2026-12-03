@@ -76,7 +76,7 @@ class PrayerAlertReceiver : BroadcastReceiver() {
     }
 
     private fun refreshDaily(context: Context) {
-        DailyNotificationHelper.show(context, LocationUtils.timesForToday(LocationUtils.resolve(context)))
+        DailyNotificationHelper.refresh(context)
     }
 
     companion object {
