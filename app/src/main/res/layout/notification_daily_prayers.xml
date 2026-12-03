@@ -43,90 +43,37 @@
     <LinearLayout style="@style/DailyPrayerRow">
 
         <LinearLayout style="@style/DailyPrayerCell">
-
-            <TextView
-                style="@style/DailyPrayerLabel"
-                android:text="@string/label_dhuhr" />
-
-            <TextView
-                android:id="@+id/daily_prayer_dhuhr"
-                style="@style/DailyPrayerTime" />
+            <TextView style="@style/DailyPrayerLabel" android:text="@string/label_dhuhr" />
+            <TextView android:id="@+id/daily_prayer_dhuhr" style="@style/DailyPrayerTime" />
         </LinearLayout>
 
-        <LinearLayout
-            style="@style/DailyPrayerCell"
-            android:layout_marginStart="6dp">
-
-            <TextView
-                style="@style/DailyPrayerLabel"
-                android:text="@string/label_asr" />
-
-            <TextView
-                android:id="@+id/daily_prayer_asr"
-                style="@style/DailyPrayerTime" />
+        <LinearLayout style="@style/DailyPrayerCell" android:layout_marginStart="6dp">
+            <TextView style="@style/DailyPrayerLabel" android:text="@string/label_sunset" />
+            <TextView android:id="@+id/daily_prayer_sunset" style="@style/DailyPrayerTime" />
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout style="@style/DailyPrayerRow">
 
         <LinearLayout style="@style/DailyPrayerCell">
-
-            <TextView
-                style="@style/DailyPrayerLabel"
-                android:text="@string/label_sunset" />
-
-            <TextView
-                android:id="@+id/daily_prayer_sunset"
-                style="@style/DailyPrayerTime" />
-        </LinearLayout>
-
-        <LinearLayout
-            style="@style/DailyPrayerCell"
-            android:layout_marginStart="6dp">
-
-            <TextView
-                style="@style/DailyPrayerLabel"
-                android:text="@string/label_maghrib" />
-
-            <TextView
-                android:id="@+id/daily_prayer_maghrib"
-                style="@style/DailyPrayerTime" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout style="@style/DailyPrayerRow">
-
-        <LinearLayout style="@style/DailyPrayerCell">
-
-            <TextView
-                style="@style/DailyPrayerLabel"
-                android:text="@string/label_isha" />
-
-            <TextView
-                android:id="@+id/daily_prayer_isha"
-                style="@style/DailyPrayerTime" />
+            <TextView style="@style/DailyPrayerLabel" android:text="@string/label_maghrib" />
+            <TextView android:id="@+id/daily_prayer_maghrib" style="@style/DailyPrayerTime" />
         </LinearLayout>
 
         <LinearLayout
             style="@style/DailyPrayerCell"
             android:layout_marginStart="6dp"
             android:background="@drawable/notification_prayer_night">
-
-            <TextView
-                style="@style/DailyPrayerLabel"
-                android:text="@string/label_shari_midnight" />
-
-            <TextView
-                android:id="@+id/daily_prayer_midnight"
-                style="@style/DailyPrayerTime" />
+            <TextView style="@style/DailyPrayerLabel" android:text="@string/label_shari_midnight" />
+            <TextView android:id="@+id/daily_prayer_midnight" style="@style/DailyPrayerTime" />
         </LinearLayout>
     </LinearLayout>
 
     <TextView
+        android:id="@+id/daily_prayer_source"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="@string/notification_approximate_times"
         android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
         android:textDirection="rtl" />
 </LinearLayout>

@@ -2,6 +2,7 @@ package ir.mhdolatabadi.atid.util
 
 import java.util.Calendar
 import java.util.Date
+import java.util.TimeZone
 
 /**
  * A single Jalali (Persian/Shamsi) calendar date.
@@ -40,8 +41,8 @@ object PersianDateUtils {
 
     fun today(): PersianDate = fromDate(Date())
 
-    fun fromDate(date: Date): PersianDate {
-        val calendar = Calendar.getInstance()
+    fun fromDate(date: Date, zone: TimeZone = TimeZone.getDefault()): PersianDate {
+        val calendar = Calendar.getInstance(zone)
         calendar.time = date
         val gy = calendar.get(Calendar.YEAR)
         val gm = calendar.get(Calendar.MONTH) + 1
