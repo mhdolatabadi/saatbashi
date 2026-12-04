@@ -7,10 +7,12 @@
 
     <TextView
         android:id="@+id/daily_prayer_date"
+        style="@style/DailyPrayerBoldFont"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+        android:textSize="17sp"
         android:textDirection="rtl" />
 
     <LinearLayout style="@style/DailyPrayerRow">
@@ -71,9 +73,11 @@
 
     <TextView
         android:id="@+id/daily_prayer_source"
+        style="@style/DailyPrayerRegularFont"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+        android:textSize="12sp"
         android:textDirection="rtl" />
 </LinearLayout>

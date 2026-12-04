@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="DailyPrayerRegularFont">
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="DailyPrayerSemiboldFont">
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="DailyPrayerBoldFont">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
     <style name="DailyPrayerRow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -18,25 +28,24 @@
         <item name="android:paddingTop">3dp</item>
         <item name="android:paddingBottom">3dp</item>
     </style>
-    <style name="DailyPrayerLabel">
+    <style name="DailyPrayerLabel" parent="DailyPrayerRegularFont">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
         <item name="android:paddingEnd">4dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Compat.Notification</item>
         <item name="android:textDirection">rtl</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:includeFontPadding">false</item>
     </style>
-    <style name="DailyPrayerTime">
+    <style name="DailyPrayerTime" parent="DailyPrayerSemiboldFont">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textAppearance">@style/TextAppearance.Compat.Notification</item>
         <item name="android:textDirection">ltr</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:includeFontPadding">false</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
     </style>
 </resources>

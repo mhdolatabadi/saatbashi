@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import ir.mhdolatabadi.atid.R
@@ -61,9 +62,12 @@ class DailyNotificationHelperTest {
         assertEquals(View.LAYOUT_DIRECTION_RTL, timetable.layoutDirection)
         assertTrue("Expanded content was ${timetable.height / density}dp tall", timetable.height <= 200 * density)
         assertEquals(dateLine, dateView.text.toString())
+        assertEquals(context.resources.getFont(R.font.vazirmatn_bold), dateView.typeface)
+        val source = expanded.findViewById<TextView>(R.id.daily_prayer_source)
+        assertEquals(context.resources.getFont(R.font.vazirmatn_regular), source.typeface)
         assertEquals(
             context.getString(R.string.notification_official_source, "تهران"),
-            expanded.findViewById<TextView>(R.id.daily_prayer_source).text.toString()
+            source.text.toString()
         )
         val expectedTimes = mapOf(
             R.id.daily_prayer_fajr to "۰۵:۲۸",
@@ -74,7 +78,13 @@ class DailyNotificationHelperTest {
             R.id.daily_prayer_midnight to "۲۳:۱۰"
         )
         expectedTimes.forEach { (id, time) ->
-            assertEquals(time, expanded.findViewById<TextView>(id).text.toString())
+            val timeView = expanded.findViewById<TextView>(id)
+            assertEquals(time, timeView.text.toString())
+            assertEquals(context.resources.getFont(R.font.vazirmatn_semibold), timeView.typeface)
+            val label = (timeView.parent as LinearLayout).getChildAt(0) as TextView
+            assertEquals(context.resources.getFont(R.font.vazirmatn_regular), label.typeface)
+            assertEquals(1, timeView.lineCount)
+            assertTrue("Clock was clipped: $time", timeView.paint.measureText(time) <= timeView.width)
         }
         assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
         assertNotNull(notification.contentIntent)
