@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Framework font resources are supported in RemoteViews from API 26. -->
+    <style name="DailyPrayerRegularFont">
+        <item name="android:fontFamily">@font/vazirmatn_regular</item>
+    </style>
+    <style name="DailyPrayerSemiboldFont">
+        <item name="android:fontFamily">@font/vazirmatn_semibold</item>
+    </style>
+    <style name="DailyPrayerBoldFont">
+        <item name="android:fontFamily">@font/vazirmatn_bold</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+</resources>
