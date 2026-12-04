@@ -3,10 +3,10 @@ package ir.mhdolatabadi.atid.notification
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
-import android.view.View
+import android.graphics.drawable.BitmapDrawable
+import android.os.Parcel
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import ir.mhdolatabadi.atid.R
 import ir.mhdolatabadi.atid.util.DateLabels
@@ -48,44 +48,31 @@ class DailyNotificationHelperTest {
             notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
         )
 
-        val expanded = notification.bigContentView.apply(context, FrameLayout(context))
-        val dateView = expanded.findViewById<TextView>(R.id.daily_prayer_date)
-        val timetable = dateView.parent as View
-        val density = context.resources.displayMetrics.density
-        // Allow for system decoration inside a notification on a 360dp screen.
-        val width = (280 * density).toInt()
-        timetable.measure(
-            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        timetable.layout(0, 0, width, timetable.measuredHeight)
-        assertEquals(View.LAYOUT_DIRECTION_RTL, timetable.layoutDirection)
-        assertTrue("Expanded content was ${timetable.height / density}dp tall", timetable.height <= 200 * density)
-        assertEquals(dateLine, dateView.text.toString())
-        assertEquals(context.resources.getFont(R.font.vazirmatn_bold), dateView.typeface)
-        val source = expanded.findViewById<TextView>(R.id.daily_prayer_source)
-        assertEquals(context.resources.getFont(R.font.vazirmatn_regular), source.typeface)
-        assertEquals(
-            context.getString(R.string.notification_official_source, "تهران"),
-            source.text.toString()
-        )
-        val expectedTimes = mapOf(
-            R.id.daily_prayer_fajr to "۰۵:۲۸",
-            R.id.daily_prayer_sunrise to "۰۶:۵۷",
-            R.id.daily_prayer_dhuhr to "۱۱:۵۴",
-            R.id.daily_prayer_sunset to "۱۶:۵۱",
-            R.id.daily_prayer_maghrib to "۱۷:۱۱",
-            R.id.daily_prayer_midnight to "۲۳:۱۰"
-        )
-        expectedTimes.forEach { (id, time) ->
-            val timeView = expanded.findViewById<TextView>(id)
-            assertEquals(time, timeView.text.toString())
-            assertEquals(context.resources.getFont(R.font.vazirmatn_semibold), timeView.typeface)
-            val label = (timeView.parent as LinearLayout).getChildAt(0) as TextView
-            assertEquals(context.resources.getFont(R.font.vazirmatn_regular), label.typeface)
-            assertEquals(1, timeView.lineCount)
-            assertTrue("Clock was clipped: $time", timeView.paint.measureText(time) <= timeView.width)
+        val parcel = Parcel.obtain()
+        val remote = try {
+            notification.writeToParcel(parcel, 0)
+            parcel.setDataPosition(0)
+            Notification.CREATOR.createFromParcel(parcel)
+        } finally {
+            parcel.recycle()
         }
+        // Like SystemUI, inflate from a different package with a restricted context.
+        val host = context.createPackageContext("android", Context.CONTEXT_RESTRICTED)
+        assertEquals(R.layout.notification_daily_prayers_image, remote.bigContentView.layoutId)
+        val expanded = remote.bigContentView.apply(host, FrameLayout(host))
+        val image = expanded.findViewById<ImageView>(R.id.daily_prayer_image)
+        val bitmap = (image.drawable as BitmapDrawable).bitmap
+        assertTrue(bitmap.width in 1..600)
+        assertTrue(bitmap.height in 1..420)
+        val accessible = image.contentDescription.toString().lines()
+        assertEquals(
+            listOf(
+                dateLine, "اذان صبح، ۰۵:۲۸", "طلوع آفتاب، ۰۶:۵۷", "اذان ظهر، ۱۱:۵۴",
+                "غروب آفتاب، ۱۶:۵۱", "اذان مغرب، ۱۷:۱۱", "نیمه‌شب شرعی، ۲۳:۱۰",
+                context.getString(R.string.notification_official_source, "تهران")
+            ),
+            accessible
+        )
         assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
         assertNotNull(notification.contentIntent)
     }

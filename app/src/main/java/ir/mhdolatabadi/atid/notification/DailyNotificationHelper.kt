@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -74,18 +73,7 @@ object DailyNotificationHelper {
             else -> context.getString(R.string.notification_official_times_unavailable, city)
         }
 
-        val expanded = times?.let { row ->
-            RemoteViews(context.packageName, R.layout.notification_daily_prayers).apply {
-                setTextViewText(R.id.daily_prayer_date, dateLine)
-                setTextViewText(R.id.daily_prayer_source, context.getString(R.string.notification_official_source, city.orEmpty()))
-                setTextViewText(R.id.daily_prayer_fajr, PersianDateUtils.toPersianDigits(row.fajr))
-                setTextViewText(R.id.daily_prayer_sunrise, PersianDateUtils.toPersianDigits(row.sunrise))
-                setTextViewText(R.id.daily_prayer_dhuhr, PersianDateUtils.toPersianDigits(row.dhuhr))
-                setTextViewText(R.id.daily_prayer_sunset, PersianDateUtils.toPersianDigits(row.sunset))
-                setTextViewText(R.id.daily_prayer_maghrib, PersianDateUtils.toPersianDigits(row.maghrib))
-                setTextViewText(R.id.daily_prayer_midnight, PersianDateUtils.toPersianDigits(row.midnight))
-            }
-        }
+        val expanded = times?.let { NotificationTimetable.expanded(context, dateLine, city.orEmpty(), it) }
 
         val contentIntent = PendingIntent.getActivity(
             context,
