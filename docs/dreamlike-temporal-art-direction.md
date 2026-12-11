@@ -98,6 +98,30 @@ Create a controllable **24-hour timeline scrubber only in prototype/dev mode** t
 - Validate readable Persian numerals on light backgrounds, RTL, font scaling, clock updates, DST, timezone changes, background/resume, and battery/performance.
 
 
+## Behavior-first revision: Aesthetics alone cannot create time awareness (2026-12-12)
+
+**Observed design failure:** The selected light/dreamlike Halo of Now is visually appealing but its 24-hour luminous movement is too subtle to provide a felt sense of time passing. An in-app time scene also does nothing when the user's attention is in a different app. Treat this as a product issue, **not** a request to add more decorative motion.
+
+### Revise the MVP into two distinct capabilities
+
+**(A) Perceptible passage within Saatbashi, no daily setup**
+- A gentle **60-second cycle** with 60 subtle steps (or a truly continuously moving equivalent), so one minute is perceptible rather than a tiny change on a 24h arc.
+- A readable **last 15 minutes** trail that visibly accumulates minutes. Make the semantics honest: it is *time since a known reference*, not an inference that the user was conscious, distracted or wasting time.
+- Retain the single dreamlike luminous core and pastel-white visual language. Decoration is subordinate to a clear temporal signal.
+- Show a 24h contextual representation as a secondary view, not the only signal. Local clock must remain correct and accessible.
+
+**(B) A gentle optional return-to-awareness loop (separate deliverable from ambient visuals)**
+- Android: investigate opt-in, permission-transparent, power-aware cues that can be noticed when Saatbashi is not open, especially at moments of potentially unintentional extended use. Native widget/notification/haptic experiments should be evaluated separately.
+- Explicit user states: intentional focus, intentional rest, and undefined intent. **None** is automatically "wasted time"; if intent is unknown the system may offer a self-check rather than classify cognition.
+- Suppress cues during self-declared focus, rest or quiet hours. One-touch pause/disable.
+- Do not claim arbitrary app overlays or hidden background execution are reliable or allowed; permission and OS limitations require separate validation.
+- On web, background tabs cannot deliver persistent, dependable time cues; limit scope to foreground visualization and browser-supported paths.
+
+### Prototype and validation
+- A **standalone interactive web prototype** models elapsed minutes, 60s pulse, a short recent-minutes trail, and simulated in-other-app cue. It is not a real Android Usage Access implementation.
+- Compare (1) beautiful ambient scene only, (2) perceptible time passage, and (3) optional cues with interruptions measured. Judge based on **time to notice an unplanned detour**, subjective interruption cost and false positive reports—not on the volume of animation or the number of alerts.
+- Thresholds such as "8 minutes" in the mockup are placeholders for user-testing and not validated cognitive cutoffs.
+
 ## Home hierarchy
 
 1. Atmosphere representing actual current day phase.
