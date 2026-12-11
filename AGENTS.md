@@ -5,12 +5,22 @@ This file defines the standing rules for every contributor and coding agent work
 ## Product identity and scope
 
 - The product name is **Saatbashi** (ساعت‌باشی). The project was first called Atid; the repository is now `mhdolatabadi/saatbashi` and the public domain is `saatbashi.ir`. The Android application ID and Docker/Compose names (`atid`, `atid-web`) retain `atid` for compatibility; do not rename them.
-- Product scope is a Persian calendar and prayer-time/adhan app. Prioritize dates, occasions, date conversion, city selection and reliable prayer alerts. Do not expand into task management, recurring personal-event workflows, qada counters or religious reading.
-- Primary app navigation has only Calendar and Prayer times. Qada is a legacy feature: keep its stored data and the existing web `/app/home` URL, but do not promote it in navigation or marketing. Personal-event data already shipped must also be preserved; new event features are out of scope.
+- Product direction (Issue #137): **Saatbashi is a calm companion for awareness of passing time**, alongside its established Persian calendar and prayer-time/adhan functions. The new ambient-time direction is proposed in `docs/time-awareness-vision.md`; do not present unshipped experiments as delivered. Continue prioritizing reliability of dates, occasions, date conversion, city selection and prayer alerts. Do not expand into task management, recurring personal-event workflows, qada counters or religious reading.
+- Current primary navigation has Calendar and Prayer times. Proposed time-awareness surfaces may be added **after visual design review**; existing Calendar/Prayer Times should remain easily accessible. Qada is a legacy feature: keep its stored data and the existing web `/app/home` URL, but do not promote it in navigation or marketing. Personal-event data already shipped must also be preserved; new event features are out of scope.
 - The supported clients are **Android** (`app/`, Kotlin + Jetpack Compose) and **Web** (`web/`, Vite + React + TypeScript). Do not add iOS-specific code or workflows unless the owner explicitly changes this rule.
 - The Android application ID is `ir.mhdolatabadi.atid`.
 - Keep Web and Android behavior consistent where platform capabilities allow it. Shared logic (Jalali calendar conversion, prayer-time calculation) is ported 1:1 between the two; a fix in one must be mirrored in the other.
 - User-facing copy is Persian and the primary layout direction is RTL.
+
+
+## Time-awareness experience (proposed)
+
+- Treat ambient time presence as a first-class product goal: passage of time should be perceivable without repeated user action (e.g. no required hourglass flipping or perpetual timer restarts).
+- Do not interpret lack of an active task as wasted time or shame intentional leisure. Avoid anxiety-inducing countdowns and mandatory alerts.
+- Visual cues on the web must degrade gracefully when a tab is hidden; do not promise dependable background vibration or precise timer updates.
+- Native Android haptic experiments require explicit opt-in, easy stop, power-aware execution and OS-policy compliance; no implicit always-on service.
+- Keep time-use/sensing data local by default. Behavior monitoring, app Usage Access or other sensitive permissions need their own issue and explicit justification.
+- The current Android Kotlin/Compose and React/TypeScript Web stacks remain the default. Do not rewrite the Web app into Flutter Web because it would undermine the current prerendered SEO model.
 
 ## Issue-first delivery
 
@@ -22,7 +32,7 @@ This file defines the standing rules for every contributor and coding agent work
 
 ## UI and UX
 
-- The web home page follows the structure of time.ir: today's clock and dates (solar, lunar, Gregorian), a month calendar that shows all three calendars per day with holidays in red, the month's occasions, and today's prayer times.
+- The **current** web home page follows the structure of time.ir: today's clock and dates (solar, lunar, Gregorian), a month calendar that shows all three calendars per day with holidays in red, the month's occasions, and today's prayer times. Any time-awareness redesign must preserve access to existing date/prayer functions, use the existing live-sky and friendly-elder visual identity where appropriate, and have owner-reviewed Web/Android mockups before implementation.
 - Mobile layouts need generous breathing room, safe-area awareness, and touch targets of at least 44 CSS pixels (48dp on Android).
 - Floating controls, bottom navigation, browser chrome, and system insets must never cover the last list item or a primary action.
 - Long Persian and Arabic text must wrap or truncate gracefully without horizontal overflow.
