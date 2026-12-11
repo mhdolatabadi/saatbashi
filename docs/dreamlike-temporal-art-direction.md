@@ -4,7 +4,7 @@ Status: concept exploration for #137 / draft PR #138. **Not a final approved des
 
 ## Product intent
 
-**Time should be felt, not just read.** Saatbashi is an ambient experience of passing time, with reliable calendar and prayer-time information embedded in the atmosphere. The environment keeps moving on its own; the user never needs to flip an hourglass, restart a timer, or tap repeatedly to see progress.
+**Time should be felt, not just read.** Saatbashi is an ambient experience of passing time, with an immersive visual expression of the present moment. The app retains calendar and prayer-time functions, but **prayer times, adhan markers, religious imagery, and prayer-related panels must not appear in the current concept home-screen exploration**. The environment keeps moving on its own; the user never needs to flip an hourglass, restart a timer, or tap repeatedly to see progress.
 
 ## Five design pillars
 
@@ -12,7 +12,7 @@ Status: concept exploration for #137 / draft PR #138. **Not a final approved des
 2. **Flow and immersion:** a deep, dreamlike world of sky, mist, light and distant horizons, with minimal interface chrome.
 3. **Halos, not mascots:** ambiguous luminous orbs/glows can imply presence; an elderly human guide is no longer the default main-brand motif. Preserve existing assets until an approved rebrand.
 4. **Calm without coercion:** no guilt counters, streaks, urgent red urgency cues or forced notifications. Intentional rest is legitimate.
-5. **Clarity within abstraction:** always readable clock, Jalali date, next prayer, city and entry points to complete calendar/prayer views. Visual atmosphere must not obscure semantics or accessibility.
+5. **Clarity within abstraction:** always readable clock, Jalali date, and an intelligible representation of the current moment and elapsed day. Secondary product functions can remain accessible through navigation without appearing in these concepts. Visual atmosphere must not obscure semantics or accessibility.
 
 ## Visual system — provisional tokens
 
@@ -51,9 +51,9 @@ Primary metaphor: **continuous dreamlike horizon** between near and distant sky;
 
 1. Atmosphere representing actual current day phase.
 2. Large clock (with optional seconds) + Jalali date.
-3. Continuous daily flow / illuminated **اکنون** and recognizable dawn/dusk and prayer markers.
-4. Next prayer as a single low-noise anchor.
-5. Compact access to full calendar, occasions, city/settings, and prayer timetable.
+3. Continuous daily flow / illuminated **اکنون** and recognizable dawn/dusk and transitional-day landmarks (sunrise, noon, sunset), with no prayer-time or adhan markers.
+4. A single quiet cue conveying temporal flow or how much of the day has passed; **no prayer-time UI in these concepts**.
+5. Minimal navigation to calendar and settings; full prayer-time features remain elsewhere in the product and are excluded from all three home concept mockups.
 
 ## Animation & temporal correctness
 
@@ -67,5 +67,5 @@ Primary metaphor: **continuous dreamlike horizon** between near and distant sky;
 - [ ] Compare three concepts on a 360dp phone and desktop.
 - [ ] Approve a core concept or deliberate hybrid.
 - [ ] Test dark / bright / reduced-motion / low-end devices, RTL, font scaling and screen readers.
-- [ ] Verify that existing prayer/azan, calendar and timezone data remain correct.
+- [ ] Verify existing prayer/azan features remain available elsewhere and unchanged; do not show them in these concept home screens. Verify calendar and timezone data remain correct.
 - [ ] Establish motion prototype with accurate 24h playback control before merging visual UI.
