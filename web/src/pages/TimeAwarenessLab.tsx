@@ -134,7 +134,7 @@ function LiveExperience() {
 }
 
 export function TimeAwarenessLab() {
-  return <ClientOnly fallback={<main className="awareness" dir="rtl" aria-label="پیش‌نمایش زمان‌آگاهی" />}>
+  return <ClientOnly fallback={<main className="awareness" dir="rtl" aria-label="پیش‌نمایش زمان‌آگاهی"><h1 className="sr-only">پیش‌نمایش زمان‌آگاهی ساعت‌باشی</h1></main>}>
     <LiveExperience />
   </ClientOnly>;
 }
