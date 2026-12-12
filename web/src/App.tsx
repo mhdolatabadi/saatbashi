@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { SkyBackground } from './components/SkyBackground';
 import { LandingPage } from './pages/LandingPage';
+import { TimeAwarenessLab } from './pages/TimeAwarenessLab';
 import { HomePage } from './pages/HomePage';
 import { CalendarPage } from './pages/CalendarPage';
 import { PrayerTimesPage } from './pages/PrayerTimesPage';
@@ -31,6 +32,7 @@ export default function App() {
       <SkyBackground />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/awareness" element={<TimeAwarenessLab />} />
         <Route path="/calendar" element={<CalendarGuidePage />} />
         <Route path="/calendar/:year" element={<CalendarYearPage />} />
         <Route path="/calendar/:year/:month" element={<CalendarMonthPage />} />
