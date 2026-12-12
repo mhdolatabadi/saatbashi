@@ -29,6 +29,12 @@ const home: PageMeta = {
 
 const pages: Record<string, PageMeta> = {
   '/': home,
+  '/awareness': {
+    title: 'آزمایش تجربهٔ زمان‌آگاهی | ساعت‌باشی',
+    description: 'پیش‌نمایش تعاملی گذر دقیقه‌ها و لحظهٔ اکنون در ساعت‌باشی.',
+    type: 'WebPage',
+    noindex: true,
+  },
   '/calendar': {
     title: 'تقویم شمسی؛ تاریخ امروز، مناسبت‌ها و تعطیلات | ساعت‌باشی',
     crumb: 'تقویم',
